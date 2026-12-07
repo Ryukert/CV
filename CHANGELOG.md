@@ -13,6 +13,13 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+## [3.2.1] · 6 de diciembre de 2026
+
+### Corregido
+- Enlaces a repositorios que pasaron a ser privados: el dashboard de Supabase apunta a su versión
+  vigente y se quitan los de las APIs de telemetría, la app de trading y el CRM de joyería.
+  Incluye los cuatro PDF.
+
 ## [3.2.0] · 25 de noviembre de 2026
 
 Contenido mejorado: experiencia profesional completa, resumen y correcciones.

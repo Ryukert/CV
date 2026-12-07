@@ -103,7 +103,7 @@
         {
             "key": "trading",
             "stack": "Python · PySide6",
-            "url": "https://github.com/Ryukert/trading-",
+            "url": null,
             "date": "2026-08"
         },
         {
@@ -127,21 +127,21 @@
         {
             "key": "crm",
             "stack": "JavaScript · Vercel",
-            "url": "https://github.com/Ryukert/joyeria-crm",
+            "url": null,
             "date": "2026-03"
         },
         {
             "key": "supabase",
             "pdf": true,
             "stack": "JavaScript · Supabase · PostgreSQL",
-            "url": "https://github.com/Ryukert/MIIDT_SUPABASE_DASH",
+            "url": "https://github.com/Ryukert/MIIDT_SUPABASE_DASH_mejorado2-main",
             "date": "2026-02"
         },
         {
             "key": "api",
             "pdf": true,
             "stack": "Python · FastAPI",
-            "url": "https://github.com/Ryukert/APIAceleraciones",
+            "url": null,
             "date": "2024-10"
         }
     ],
