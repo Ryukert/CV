@@ -13,6 +13,10 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+## [4.4.0] · 10 de diciembre de 2026
+
+Revisión semanal de los enlaces externos del CV, con aviso en un issue.
+
 ### Agregado
 
 - **Revisión semanal de enlaces** (`herramientas/enlaces.ts`, `.github/workflows/enlaces.yml`):
