@@ -13,6 +13,10 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+## [4.3.0] · 10 de diciembre de 2026
+
+Publicaciones en los datos estructurados y analítica de visitas sin cookies.
+
 ### Agregado
 
 - **Publicaciones en los datos estructurados**: el JSON-LD pasa a un `@graph` con la persona y los tres
