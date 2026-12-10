@@ -13,6 +13,10 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+## [4.2.0] · 10 de diciembre de 2026
+
+CV con diseño generado desde los datos, perfiles en el sitio, último sismo real y accesibilidad 100.
+
 ### Agregado
 
 - **Último sismo real registrado por la red** en el monitor: magnitud, lugar, fecha y la PGA de la
