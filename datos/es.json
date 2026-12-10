@@ -42,7 +42,7 @@
     "cta_design": "Versión con diseño",
     "switch": "English",
     "switch_url": "/en",
-    "summary": "Ingeniero en Computación especializado en sistemas IoT y embebidos y en procesamiento digital de señales. Diseñé desde cero un sistema de monitoreo de salud estructural de bajo costo —del sensor MEMS y el firmware al backend en Linux y los dashboards—, lo validé en campo contra instrumentación sísmica comercial (GEA y P-Alert) y el trabajo derivó en tres artículos arbitrados y una ponencia internacional. Hoy soy desarrollador web en el IEPC Guerrero y colaboro con la UABC en plataformas web geoespaciales de riesgo sísmico, con pruebas automáticas y despliegue continuo. Maestría en Ingeniería para la Innovación y Desarrollo Tecnológico (UAGro), promedio 9.42, titulación prevista para noviembre de 2026.",
+    "summary": "Ingeniero en Computación especializado en sistemas IoT y embebidos y en procesamiento digital de señales. Diseñé desde cero un sistema de monitoreo de salud estructural de bajo costo —del sensor MEMS y el firmware al backend en Linux y los dashboards—, lo validé en campo contra instrumentación sísmica comercial (GEA y P-Alert) y el trabajo derivó en tres artículos arbitrados y una ponencia internacional. Hoy soy desarrollador web en el IEPC Guerrero y colaboro con la UABC en plataformas web geoespaciales de riesgo sísmico, con pruebas automáticas y despliegue continuo. Maestro en Ingeniería para la Innovación y Desarrollo Tecnológico (UAGro), titulado en 2026 con promedio de 9.42.",
     "sections": {
         "about": "Acerca de mí",
         "langs": "Idiomas",
@@ -232,10 +232,10 @@
             "period": "Ago 2024 – 2026",
             "org": "Universidad Autónoma de Guerrero",
             "title": "Maestría en Ingeniería para la Innovación y Desarrollo Tecnológico",
-            "note": "Opción terminal: Tecnologías de la Información y Comunicación (Plan 2023). En proceso de titulación, prevista para noviembre de 2026. Tesis: «Desarrollo e implementación de un sistema de bajo costo y tecnologías IoT para el monitoreo de la salud estructural en obras civiles».",
+            "note": "Opción terminal: Tecnologías de la Información y Comunicación (Plan 2023). Titulado en 2026. Tesis: «Desarrollo e implementación de un sistema de bajo costo y tecnologías IoT para el monitoreo de la salud estructural en obras civiles».",
             "stats": [
                 "Promedio general 9.42 / 10",
-                "Plan de estudios concluido",
+                "Titulado en 2026",
                 "Sin materias reprobadas"
             ]
         },
@@ -344,7 +344,7 @@
     "contact_intro": "Abierto a oportunidades remotas en IoT, sistemas embebidos, procesamiento de señales, desarrollo backend y aplicaciones web.",
     "footer": "Sitio construido con Next.js y React sobre Vercel. Código fuente disponible en GitHub.",
     "updated_label": "Última actualización",
-    "updated": "noviembre de 2026",
+    "updated": "diciembre de 2026",
     "ui": {
         "buscar": "Buscar en el CV",
         "buscar_ph": "Python, Supabase, sensores, FFT…",
@@ -382,7 +382,15 @@
             "sin_sensor": "Simulación: el sensor de la red UABC no responde en este momento; se muestra un acelerómetro simulado a 200 Hz.",
             "en_vivo": "en vivo",
             "sin_datos": "sin datos nuevos",
-            "eje": "eje"
+            "eje": "eje",
+            "sismo": "Último sismo registrado por la red:",
+            "sismo_pga": "%s registró %s gal",
+            "sismo_ficha": "Ver ficha"
+        },
+        "descargas": {
+            "perfiles": "CV por perfil ▾",
+            "iot": "IoT, embebidos y señales",
+            "web": "Desarrollo web y geoespacial"
         }
     }
 }

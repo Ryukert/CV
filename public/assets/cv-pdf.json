@@ -1,9 +1,15 @@
 {
     "generado_con": "npm run pdf",
-    "cv_updated": "2026-11-25",
+    "cv_updated": "2026-12-10",
     "sitio": "https://cv-coral-pi.vercel.app",
     "huellas": {
-        "es": "255f2b41296b6c3abebfb67f01f36bc4473014126b1a8474b63fb17134900dbe",
-        "en": "6dd431ae0f4a328ed747b9a6fb7c3e0ecbb8ad162af16a48fa4c1222b905f97c"
+        "es": "2181e93b869f5b961dd0eca77101a4b46a9aa405a3edfbb0340f6a6bcdd7d32a",
+        "en": "7b47afecd2f3a57b47984bce4d613a12713670e867a3a9c91c38d1aa6df6ce5c"
+    },
+    "perfiles": {
+        "es-iot": "c3d030543a56fa5b827df82e49c3467387afe6aff20e5572b8365e25069f6c25",
+        "en-iot": "d3944d69ca3a9063384a3b74a1298671a1a5fc0b12ce85866cb2675fcf5a8378",
+        "es-web": "4be1efafccf6ded42ad15879588a3525798fc9c37c9a5260060d1c4e263bcd47",
+        "en-web": "a402b7581882de24ac053ef099d5f70a930708f3e96f6af1c893f226dcc76b7c"
     }
 }

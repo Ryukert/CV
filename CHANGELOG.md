@@ -13,6 +13,30 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+### Agregado
+
+- **Último sismo real registrado por la red** en el monitor: magnitud, lugar, fecha y la PGA de la
+  estación que más lo sintió, en gal, con enlace a su ficha en el Ecosistema (hoy: M 3.8 Ocotillo,
+  3 dic 2026, CICR1 registró 0.90 gal). Solo sismos reales (`ejemplo = false`).
+- **Menú «CV por perfil»** en el encabezado: descarga el CV de IoT/embebidos/señales o el de
+  desarrollo web y geoespacial, en el idioma de la página. Funciona sin JavaScript.
+
+### Cambiado
+
+- **CV con diseño generado desde los datos** (`lib/pdf-diseno.ts`, `npm run pdf:diseno`): el anterior
+  estaba hecho a mano y se había quedado atrás (sin IEPC ni UABC, años viejos de las publicaciones).
+  Encabezado con el logotipo y la paleta, 2 páginas carta; una prueba avisa si queda atrasado.
+- **Titulación**: «titulado en 2026» en lugar de «prevista para noviembre de 2026» (resumen,
+  formación y todos los PDF).
+
+### Corregido
+
+- **Accesibilidad 100 en Lighthouse** (antes 95): los grupos de competencias pasan de h4 a h3 (no se
+  saltan niveles) y el enlace del pie dentro del texto se subraya. Rendimiento, buenas prácticas y
+  SEO también en 100 (celular, LCP 1.1 s, CLS 0.004).
+- Pruebas: títulos sin saltos de nivel, ningún bloque dentro de un párrafo, PDF con diseño y
+  perfiles al día, y la elección del último sismo (126 + 38).
+
 ## [4.1.0] · 10 de diciembre de 2026
 
 Monitor SHM con la señal real del sensor CICR1.

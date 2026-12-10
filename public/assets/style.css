@@ -672,3 +672,34 @@ h4 { font-size: 0.74rem; }
 }
 .card .demo { display: inline-block; margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; position: relative; z-index: 1; }
 @media print { .card .captura { display: none; } }
+
+/* Último sismo real registrado por la red (lib/sismo.ts) */
+.monitor-sismo { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 0.68rem; line-height: 1.45; color: #dfe8f3; }
+.monitor-sismo-titulo { display: block; color: var(--oro); letter-spacing: .6px; text-transform: uppercase; font-size: 0.62rem; margin-bottom: 2px; }
+.monitor-sismo strong { color: #fff; }
+.monitor-sismo a { color: #8fd6a1; white-space: nowrap; }
+
+/* Menú «CV por perfil» (datos/perfiles.json): <details>, funciona sin JavaScript */
+.perfiles { position: relative; }
+.perfiles > summary { list-style: none; cursor: pointer; }
+.perfiles > summary::-webkit-details-marker { display: none; }
+.perfiles ul {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; min-width: 270px;
+  list-style: none; margin: 0; padding: 6px;
+  background: #0b1a33; border: 1px solid rgba(212, 165, 42, .55); border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+}
+.perfiles li { margin: 0; }
+.perfiles li a { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 44px; padding: 8px 10px; border-radius: 6px; color: #fff; font-size: 0.85rem; font-weight: 600; }
+.perfiles li a:hover { background: rgba(255, 255, 255, .08); text-decoration: none; }
+@media print { .perfiles { display: none; } }
+.perfiles ul { min-width: 320px; }
+.perfiles li a .btn-meta { white-space: nowrap; }
+
+/* Accesibilidad (Lighthouse): los grupos de competencias son h3 (van después del h2 de la sección),
+   con el mismo aspecto que antes tenían como h4; y el enlace dentro del texto del pie se subraya. */
+.skillrow .grupo-titulo {
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--grey); margin: 12px 0 10px;
+}
+footer p a { text-decoration: underline; text-underline-offset: 2px; }
