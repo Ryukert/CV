@@ -54,6 +54,17 @@ ese script no existe y cada visita vería un error 404 en la consola.
 GitHub manda un correo. Se puede correr a mano en GitHub → **Actions → Monitor → Run workflow**.
 GitHub lo pausa si el repositorio pasa 60 días sin cambios; se reactiva desde la misma pestaña.
 
+## Revisión semanal de enlaces
+
+`.github/workflows/enlaces.yml` revisa cada lunes (y cada vez que cambian los datos en `develop`)
+que los enlaces externos del CV sigan abriendo: demos de Vercel, repositorios, publicaciones, ORCID
+y GitHub. Un demo que responde 401/403 o manda a iniciar sesión en Vercel también cuenta como roto,
+porque quien lee el CV no lo puede abrir. Si algo falla, la ejecución sale en rojo (correo de GitHub)
+y se abre el issue **«Enlaces rotos en el CV»** con la tabla; cuando todo vuelve a abrir, se cierra
+solo. LinkedIn bloquea a los robots, así que su enlace sale como «no verificable».
+
+A mano: `npm run enlaces`, o GitHub → **Actions → Enlaces → Run workflow**.
+
 ## Volver a la versión anterior (si algo sale mal en producción)
 
 1. **Inmediato, sin tocar el código:** Vercel → el proyecto → *Deployments* → el último despliegue

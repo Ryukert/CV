@@ -1,0 +1,57 @@
+name: Enlaces
+
+# Cada lunes revisa que los enlaces externos del CV (demos, repositorios, publicaciones,
+# ORCID, GitHub) sigan abriendo; también cuando cambian los datos. Si alguno está roto:
+#   - la ejecución sale en rojo (GitHub avisa por correo),
+#   - abre el issue «Enlaces rotos en el CV» con la tabla (o comenta en el que ya esté abierto),
+# y cuando todos vuelven a abrir, cierra ese issue solo.
+# LinkedIn bloquea a los robots: su enlace sale como «no verificable», no como roto.
+on:
+  schedule:
+    - cron: '17 15 * * 1'   # lunes 15:17 UTC (7:17 en Tijuana, 9:17 en Chilpancingo)
+  push:
+    branches: [develop]
+    paths: ['datos/**', 'herramientas/enlaces.ts', '.github/workflows/enlaces.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  enlaces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITULO: Enlaces rotos en el CV
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Revisa los enlaces
+        id: revision
+        run: node herramientas/enlaces.ts
+
+      - name: Abre o actualiza el aviso
+        if: failure() && steps.revision.outcome == 'failure'
+        run: |
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number // empty')
+          cuerpo="$(cat enlaces-rotos.md)
+
+          Revisión del $(date -u +%F): $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          Corrige el enlace en \`datos/\` (o el sitio caído) y vuelve a correr la revisión desde Actions → Enlaces → Run workflow."
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$cuerpo"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITULO" --body "$cuerpo"
+          fi
+
+      - name: Cierra el aviso si ya todo abre
+        if: success()
+        run: |
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number // empty')
+          [ -z "$n" ] || gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Todos los enlaces vuelven a abrir ($(date -u +%F))."
