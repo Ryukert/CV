@@ -210,6 +210,10 @@ export default async function Cv({ lang }: { lang: Lang }) {
               const [title, desc] = d.project_text[pr.key];
               return (
                 <article key={pr.key} className={'card' + (pr.featured ? ' featured' : '') + (pr.url ? ' has-link' : '')}>
+                  {pr.captura && (
+                    <img className="captura" src={asset(`proyectos/${pr.key}.webp`)} width={720} height={450}
+                      alt={`${d.sections.captura} ${title}`} loading="lazy" decoding="async" />
+                  )}
                   <p className="fecha">
                     <time dateTime={pr.date}>{mesAnio(pr.date, lang)}</time>{pr.ongoing ? ' – ' + d.sections.present : ''}
                   </p>
@@ -218,6 +222,7 @@ export default async function Cv({ lang }: { lang: Lang }) {
                   <ul className="tech stack" aria-label={d.sections.stack}>
                     {pr.stack.split(' · ').map((t) => <li key={t}><IconoTecnologia etiqueta={t} />{t}</li>)}
                   </ul>
+                  {pr.demo && <a className="demo" href={pr.demo} rel="noopener">{d.sections.demo} →</a>}
                   {pr.url && <a className="repo" href={pr.url} rel="noopener">{repoCorto(pr.url)}</a>}
                 </article>
               );

@@ -11,7 +11,9 @@
     "start": "next start -p 8080",
     "typecheck": "tsc --noEmit",
     "test": "node tests/humo.ts",
-    "pdf": "node herramientas/rendercv.ts --publicar"
+    "pdf": "node herramientas/rendercv.ts --publicar",
+    "pdf:perfiles": "node herramientas/rendercv.ts --perfiles --pdf",
+    "capturas": "node herramientas/capturas.mjs"
   },
   "engines": {
     "node": ">=22.18"
