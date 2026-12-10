@@ -4,8 +4,50 @@
 //
 // completo = true es el PDF sencillo que descarga el sitio: logros y los proyectos marcados
 // con "pdf": true. false es la base para adaptar a una vacante (todos los proyectos, sin logros).
+// Los perfiles por tipo de vacante (datos/perfiles.json) pasan por perfilar() y llevan logros.
 import { createHash } from 'node:crypto';
-import type { Cv } from './cv-core.ts';
+import type { Cv, Lang } from './cv-core.ts';
+
+/** Un perfil de datos/perfiles.json: qué datos del CV usa y en qué orden. */
+export interface Perfil {
+  nombre: string;
+  experiencia: string[];          // claves «tech» de cada experiencia
+  competencias: number[];         // posición de cada grupo de competencias
+  proyectos: string[];            // claves de proyecto (pueden ser archivados)
+  logros: number[];               // posición de cada logro
+  es: { role?: string; subrole?: string; summary: string };
+  en: { role?: string; subrole?: string; summary: string };
+}
+
+/**
+ * Aplica un perfil al CV: encabezado y resumen propios, y experiencia, competencias, proyectos y
+ * logros elegidos y ordenados. No agrega datos: todo sale del CV. El CV debe venir con los
+ * proyectos archivados (armarCv(…, { conArchivo: true })) para poder elegirlos.
+ */
+export function perfilar(d: Cv, p: Perfil): Cv {
+  const textos = p[d.lang as Lang];
+  const porClave = (clave: string) => {
+    const e = d.experience.find((x) => x.tech === clave);
+    if (!e) throw new Error(`Perfil «${p.nombre}»: no hay experiencia con tech «${clave}»`);
+    return e;
+  };
+  const grupos = Object.entries(d.skills);
+  const proyecto = (clave: string) => {
+    const x = d.projects.find((y) => y.key === clave);
+    if (!x) throw new Error(`Perfil «${p.nombre}»: no hay proyecto «${clave}»`);
+    return x;
+  };
+  return {
+    ...d,
+    role: textos.role ?? d.role,
+    subrole: textos.subrole ?? d.subrole,
+    summary: textos.summary,
+    experience: p.experiencia.map(porClave),
+    skills: Object.fromEntries(p.competencias.map((i) => grupos[i])),
+    projects: p.proyectos.map(proyecto),
+    achievements: p.logros.map((i) => d.achievements[i]),
+  };
+}
 
 /** Escapa los caracteres que RenderCV interpreta como Markdown en textos que no lo son. */
 export function rcvMd(s: string): string {
@@ -14,7 +56,7 @@ export function rcvMd(s: string): string {
 
 const ultimo = (u: string) => u.replace(/\/+$/, '').split('/').pop() ?? '';
 
-export function cvRendercv(d: Cv, completo = true, sitio = ''): Record<string, unknown> {
+export function cvRendercv(d: Cv, completo = true, sitio = '', { conLogros = completo } = {}): Record<string, unknown> {
   const en = d.lang === 'en';
   const t = en
     ? { summary: 'Profile', certs: 'Certifications', langs: 'Languages', language: 'english' }
@@ -33,7 +75,8 @@ export function cvRendercv(d: Cv, completo = true, sitio = ''): Record<string, u
     .map((p) => {
       const [titulo, desc] = d.project_text[p.key];
       return {
-        name: p.url ? `[${rcvMd(titulo)}](${p.url})` : rcvMd(titulo),
+        // Al sitio en vivo si lo hay; si no, al repositorio.
+        name: (p.demo || p.url) ? `[${rcvMd(titulo)}](${p.demo || p.url})` : rcvMd(titulo),
         summary: rcvMd(desc),
         highlights: [rcvMd(p.stack)],
       };
@@ -58,7 +101,7 @@ export function cvRendercv(d: Cv, completo = true, sitio = ''): Record<string, u
   const competencias = Object.entries(d.skills).map(([g, items]) => ({ label: rcvMd(g), details: rcvMd(items.join(', ')) }));
 
   const secciones: Record<string, unknown[]> = { [t.summary]: [rcvMd(d.summary)] };
-  if (completo) secciones[sec.logros] = logros;
+  if (conLogros) secciones[sec.logros] = logros;
   Object.assign(secciones, {
     [sec.exp]: experiencia,
     [sec.skills]: competencias,

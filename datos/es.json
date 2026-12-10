@@ -57,7 +57,9 @@
         "skills": "Competencias técnicas",
         "other": "Otra experiencia",
         "contact": "Contacto",
-        "focus": "Áreas de enfoque"
+        "focus": "Áreas de enfoque",
+        "captura": "Captura de",
+        "demo": "Ver en vivo"
     },
     "achievements": [
         {

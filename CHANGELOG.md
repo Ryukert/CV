@@ -13,6 +13,28 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+### Agregado
+
+- **Perfiles por tipo de vacante** (`datos/perfiles.json`, `npm run pdf:perfiles`): dos CV en PDF,
+  en español e inglés, listos para postularse:
+  - **IoT, sistemas embebidos y procesamiento de señales**: la investigación SHM-IoT primero,
+    competencias de hardware y señales al frente, proyectos de sensores (incluye los archivados de
+    telemetría y simulación).
+  - **Desarrollo web y software geoespacial**: encabezado y resumen de desarrollador web, IEPC y
+    UABC primero, competencias web al frente, proyectos web y geoespaciales.
+  Cada perfil solo elige y ordena datos reales del CV; las pruebas lo comprueban.
+- **Capturas de los proyectos** con sitio publicado (Ecosistema de Tijuana, Infraestructura Verde,
+  Predictor de mortero, red FCITEC-UABC y el juego educativo), 23–35 KB cada una, con carga diferida;
+  `npm run capturas` las rehace. Enlace «Ver en vivo» cuando el principal es el repositorio.
+
+### Cambiado
+
+- **Proyectos en la web: de 14 a 8**, los más fuertes. Pasan al archivo (fuera de la página, la API
+  y el PDF sencillo, disponibles para los perfiles): lista de asistencia, Trading Fusion Pro,
+  simulador de red SHM-IoT, CRM de joyería, dashboard de sensores sobre Supabase y APIs de
+  telemetría ESP32.
+- En los PDF, el nombre de cada proyecto enlaza a su sitio en vivo si lo tiene.
+
 ## [3.2.1] · 6 de diciembre de 2026
 
 ### Corregido

@@ -57,7 +57,9 @@
         "skills": "Technical skills",
         "other": "Additional experience",
         "contact": "Contact",
-        "focus": "Focus areas"
+        "focus": "Focus areas",
+        "captura": "Screenshot of",
+        "demo": "Live site"
     },
     "achievements": [
         {

@@ -656,3 +656,19 @@ h4 { font-size: 0.74rem; }
 
 /* Versión publicada en el pie */
 .version { font-family: var(--mono); }
+
+/* Capturas de los proyectos con sitio publicado (herramientas/capturas.mjs) */
+.card .captura {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  margin: 0 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-soft);
+}
+.card .demo { display: inline-block; margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; position: relative; z-index: 1; }
+@media print { .card .captura { display: none; } }

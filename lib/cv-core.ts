@@ -17,6 +17,9 @@ export interface Project {
   ongoing?: boolean;
   featured?: boolean;
   pdf?: boolean;          // aparece en el PDF sencillo
+  archivo?: boolean;      // no se muestra en la web, la API ni el PDF sencillo; sí en los perfiles
+  captura?: boolean;      // tiene captura en public/assets/proyectos/<key>.webp (herramientas/capturas.mjs)
+  demo?: string;          // sitio publicado, cuando url apunta al repositorio
 }
 
 export interface Publication {
@@ -69,13 +72,18 @@ export function ordenarProyectos(p: Project[]): Project[] {
     Number(!!b.featured) - Number(!!a.featured) || b.date.localeCompare(a.date));
 }
 
-export function armarCv(c: Compartido, idioma: Idioma): Cv {
+/**
+ * El CV de un idioma. Sin opciones deja fuera los proyectos archivados («archivo»: true): así
+ * no aparecen en la web, la API ni el PDF sencillo. Los perfiles por vacante (datos/perfiles.json)
+ * piden conArchivo para poder elegir también entre ellos.
+ */
+export function armarCv(c: Compartido, idioma: Idioma, { conArchivo = false } = {}): Cv {
   const en = idioma.lang === 'en';
   return {
     ...idioma,
     profile: c.profile,
     publications: c.publications,
-    projects: ordenarProyectos(c.projects),
+    projects: ordenarProyectos(conArchivo ? c.projects : c.projects.filter((p) => !p.archivo)),
     experience_tech: c.experience_tech,
     pdf: en
       ? { plain: '/assets/cv-en.pdf', design: '/assets/cv-en-design.pdf' }

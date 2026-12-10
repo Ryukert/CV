@@ -9,6 +9,10 @@
 //       Crea versiones/acme-iot/cv-es.yaml (todos los proyectos, sin asignaturas) para
 //       adaptarlo a una vacante; con --pdf también genera el PDF.
 //
+//   node herramientas/rendercv.ts --perfiles [--pdf]      (= npm run pdf:perfiles)
+//       Un CV por cada perfil de datos/perfiles.json (IoT/embebidos, web/geoespacial…), en
+//       español e inglés: versiones/perfil-<clave>/cv-es.yaml y cv-en.yaml; con --pdf, los PDF.
+//
 // Necesita RenderCV: pip install "rendercv[full]". Si «python» no es el comando, usar la
 // variable PYTHON. El YAML se escribe como JSON, que también es YAML válido.
 import { spawnSync } from 'node:child_process';
@@ -16,8 +20,8 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITIO_PUBLICO, type Lang } from '../lib/cv-core.ts';
-import { compartido, cvData } from '../lib/datos-node.ts';
-import { cvRendercv, huella } from '../lib/rendercv-core.ts';
+import { compartido, cvData, perfiles } from '../lib/datos-node.ts';
+import { cvRendercv, huella, perfilar } from '../lib/rendercv-core.ts';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -57,6 +61,15 @@ if (args.includes('--publicar')) {
     { generado_con: 'npm run pdf', cv_updated: compartido.updated, sitio, huellas }, null, 4) + '\n');
   rmSync(tmp, { recursive: true, force: true });
   console.log('Huella: public/assets/cv-pdf.json');
+} else if (args.includes('--perfiles')) {
+  for (const [clave, perfil] of Object.entries(perfiles)) {
+    for (const lang of ['es', 'en'] as Lang[]) {
+      const d = perfilar(cvData(lang, { conArchivo: true }), perfil);
+      const salida = generar(cvRendercv(d, false, sitio, { conLogros: true }), path.join(RAIZ, 'versiones', `perfil-${clave}`),
+        `cv-${lang}`, args.includes('--pdf'));
+      console.log(`${perfil.nombre} (${lang}): ${path.relative(RAIZ, salida)}`);
+    }
+  }
 } else {
   const lang: Lang = args.includes('en') ? 'en' : 'es';
   const version = args.map((a) => /^--version=([a-z0-9][a-z0-9-]{0,60})$/.exec(a)?.[1]).find(Boolean) ?? 'base';
