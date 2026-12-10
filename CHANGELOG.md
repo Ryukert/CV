@@ -13,6 +13,10 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+## [4.1.0] · 10 de diciembre de 2026
+
+Monitor SHM con la señal real del sensor CICR1.
+
 ### Agregado
 
 - **Monitor SHM con la señal real** del acelerómetro P-Alert de la estación CICR1 (Colegio de
