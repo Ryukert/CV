@@ -149,6 +149,16 @@ export function cvRendercv(d: Cv, completo = true, sitio = '', { conLogros = com
   };
 }
 
+/** Lo que se manda a RenderCV para un perfil (datos/perfiles.json): todos sus proyectos y con logros. */
+export function cvRendercvPerfil(conArchivo: Cv, perfil: Perfil, sitio: string): Record<string, unknown> {
+  return cvRendercv(perfilar(conArchivo, perfil), false, sitio, { conLogros: true });
+}
+
+/** Huella del CV de un perfil; si cambian los datos o el perfil, cambia. */
+export function huellaPerfil(conArchivo: Cv, perfil: Perfil, sitio: string): string {
+  return createHash('sha256').update(JSON.stringify(cvRendercvPerfil(conArchivo, perfil, sitio))).digest('hex');
+}
+
 /** Huella de lo que se mandó a RenderCV; si cambian los datos, cambia la huella. */
 export function huella(d: Cv, sitio: string): string {
   return createHash('sha256').update(JSON.stringify(cvRendercv(d, true, sitio))).digest('hex');

@@ -14,7 +14,9 @@ import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { SITIO_PUBLICO, siteUrl } from '../lib/cv-core.ts';
 import { compartido, cvData, perfiles } from '../lib/datos-node.ts';
-import { cvRendercv, huella, perfilar, rcvMd } from '../lib/rendercv-core.ts';
+import { cvRendercv, huella, huellaPerfil, perfilar, rcvMd } from '../lib/rendercv-core.ts';
+import { huellaDiseno } from '../lib/pdf-diseno.ts';
+import { elegirSismo, leerConfigSupabase } from '../lib/sismo.ts';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const paquete: { version: string } = JSON.parse(readFileSync(path.join(RAIZ, 'package.json'), 'utf8'));
@@ -42,7 +44,7 @@ const receptorFalso = http.createServer((req, res) => {
 process.on('exit', () => receptorFalso.close());
 
 const srv = spawn(process.execPath, [path.join(RAIZ, 'node_modules', 'next', 'dist', 'bin', 'next'), 'start', '-p', String(PUERTO), '-H', '127.0.0.1'],
-  { cwd: RAIZ, stdio: 'ignore', env: { ...process.env, RECEPTOR_URL: `http://127.0.0.1:${RECEPTOR_PUERTO}` } });
+  { cwd: RAIZ, stdio: 'ignore', env: { ...process.env, RECEPTOR_URL: `http://127.0.0.1:${RECEPTOR_PUERTO}`, SISMO: 'off' } });
 process.on('exit', () => srv.kill());
 for (let i = 0; i < 100; i++) {
   const listo = await new Promise((r) => { const s = net.connect(PUERTO, '127.0.0.1', () => { s.end(); r(true); }).on('error', () => r(false)); });
@@ -91,6 +93,13 @@ for (const [ruta, lang] of [['/', 'es'], ['/en', 'en']] as const) {
   const q = (s: string) => [...doc.querySelectorAll(s)] as Element[];
   ok(doc.documentElement.getAttribute('lang') === lang, `${ruta} declara lang="${lang}"`);
   ok(q('h1').length === 1, `${ruta} tiene un solo h1`);
+  // Accesibilidad: los títulos no se saltan niveles (h2 → h4) y no hay bloques dentro de un <p>
+  // (el navegador cierra el <p> antes, React ve otra página y la vuelve a pintar).
+  const niveles = q('h1, h2, h3, h4, h5, h6').map((e) => Number(e.tagName[1]));
+  const salto = niveles.findIndex((n, i) => i > 0 && n > niveles[i - 1] + 1);
+  ok(salto === -1, `${ruta}: los títulos no se saltan niveles` + (salto === -1 ? '' : ` (h${niveles[salto - 1]} → h${niveles[salto]})`));
+  const dentroDeP = q('p details, p ul, p ol, p div, p section, p article');
+  ok(dentroDeP.length === 0, `${ruta}: ningún bloque dentro de un párrafo` + (dentroDeP.length ? ` (${dentroDeP[0].tagName})` : ''));
   ok(q('head title').length === 1 && q('head meta[name="description"]').length === 1 && q('head link[rel="canonical"]').length === 1,
     `${ruta}: título, descripción y canonical en el <head>`);
 
@@ -158,6 +167,9 @@ for (const [ruta, lang] of [['/', 'es'], ['/en', 'en']] as const) {
     if (q(`section#${id}`).length !== 1) ok(false, `${ruta}: existe la sección #${id} del menú`);
   }
   ok(q('#projects .card .fecha time[datetime]').length === d.projects.length, `${ruta}: cada proyecto muestra su fecha`);
+  const perfilesEnlaces = q('details.perfiles a[download]').map((a) => a.getAttribute('href') ?? '');
+  ok(perfilesEnlaces.length === 2 && perfilesEnlaces.every((u) => new RegExp(`^/assets/cv-${lang}-(iot|web)\\.pdf\\?v=[0-9a-f]{8}$`).test(u)),
+    `${ruta}: el menú «CV por perfil» ofrece los dos perfiles en ${lang}`);
   ok(q('#skills .chips li svg.tico').length === Object.values(d.skills).flat().length, `${ruta}: cada competencia lleva ícono`);
   // Íconos: el HTML solo lleva <use href="/assets/iconos.svg?v=…#id">; los trazos están en el sprite.
   const sprite = readFileSync(path.join(RAIZ, 'public', 'assets', 'iconos.svg'), 'utf8');
@@ -227,6 +239,21 @@ ok(sv.disponible === true && JSON.stringify(Object.keys(sv).sort()) === JSON.str
 r = await pedir('/api/senal?url=https://evil.example');
 ok(JSON.parse(r.body).estacion === 'PRUEBA1', '/api/senal ignora parámetros: no se le puede pedir otra dirección');
 
+// ── Último sismo real registrado por la red (lib/sismo.ts), con filas de ejemplo ──
+const filas = [
+  { id: 'e1', name: 'Sismo de ejemplo', date: '2026-12-09', mag: 5.1, pga: { CICR1: 0.01 }, pagina: '/sismos/ejemplo/', ejemplo: true },
+  { id: 'e2', name: 'Sismo sin ficha', date: '2026-12-08', mag: 4, pga: { CICR1: 0.002 }, pagina: '/fuera/', ejemplo: false },
+  { id: 'e3', name: 'Sismo real', date: '2026-12-03', mag: 3.77, pga: { CICR1: 0.000915306, OTRA1: 0.0004 }, pagina: '/sismos/ocotillo-2026-12-03/', ejemplo: false },
+];
+const sis = elegirSismo(filas);
+ok(sis?.nombre === 'Sismo real' && sis.estacion === 'CICR1' && sis.pgaGal === 0.9 && sis.ficha.endsWith('/sismos/ocotillo-2026-12-03/'),
+  `el monitor solo toma sismos reales con ficha, y la estación con mayor PGA en gal (${sis?.nombre}, ${sis?.estacion}, ${sis?.pgaGal} gal)`);
+ok(elegirSismo([filas[0]]) === null && elegirSismo('nada') === null, 'sin sismos reales, el monitor no muestra ninguno');
+ok(leerConfigSupabase('url: "https://abc123.supabase.co", key: "sb_publishable_abcDEF123_xyz"')?.url === 'https://abc123.supabase.co'
+  && leerConfigSupabase('url: "https://evil.example", key: "sb_publishable_abcDEF123_xyz"') === null
+  && leerConfigSupabase('url: "https://abc123.supabase.co", key: "sb_secret_abcDEF123"') === null,
+  'la configuración de Supabase solo se acepta con una dirección *.supabase.co y una clave publicable');
+
 // ── Rutas auxiliares ──
 r = await pedir('/health');
 const h = JSON.parse(r.body);
@@ -293,6 +320,20 @@ for (const l of ['es', 'en'] as const) {
 }
 const enPdf = JSON.stringify(cvRendercv(es));
 ok(es.achievements.length >= 4 && enPdf.includes(es.sections.logros), 'los logros clave están en la web y en el PDF');
+// Perfiles publicados (cv-<idioma>-<perfil>.pdf) y PDF con diseño: corresponden a los datos.
+for (const [clave, perfil] of Object.entries(perfiles)) {
+  for (const l of ['es', 'en'] as const) {
+    const archivo = `cv-${l}-${clave}.pdf`;
+    const alDia = existsSync(path.join(assets, archivo)) && (firma as { perfiles?: Record<string, string> }).perfiles?.[`${l}-${clave}`] === huellaPerfil(cvData(l, { conArchivo: true }), perfil, firma.sitio ?? '');
+    ok(alDia, `public/assets/${archivo} está publicado y al día` + (alDia ? '' : ' — corre: npm run pdf'));
+  }
+}
+let diseno: { sitio?: string; huellas?: Record<string, string> } = {};
+try { diseno = JSON.parse(readFileSync(path.join(assets, 'cv-diseno.json'), 'utf8')); } catch { /* sin firma */ }
+for (const l of ['es', 'en'] as const) {
+  const alDia = diseno.huellas?.[l] === huellaDiseno(cvData(l), diseno.sitio ?? '');
+  ok(alDia, `el PDF con diseño (${l}) se generó de los datos actuales` + (alDia ? '' : ' — corre: npm run pdf:diseno'));
+}
 for (const p of es.projects) {
   if (p.pdf && !enPdf.includes(JSON.stringify(rcvMd(es.project_text[p.key][0])).slice(1, -1))) ok(false, `el PDF incluye el proyecto «${es.project_text[p.key][0]}»`);
 }

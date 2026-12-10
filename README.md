@@ -14,7 +14,9 @@ Bilingüe (español e inglés), servido desde una única fuente de datos, con en
 | `/api/cv.json?lang=es\|en` | CV completo en JSON (CORS abierto) |
 | `/health` | Estado del servicio y fecha de la última actualización del CV |
 | `/assets/cv-es.pdf` | CV en PDF, versión ATS |
-| `/assets/cv-es-diseno.pdf` | CV en PDF, versión con diseño |
+| `/assets/cv-es-diseno.pdf` | CV en PDF, versión con diseño (generada desde los datos) |
+| `/assets/cv-es-iot.pdf`, `/assets/cv-es-web.pdf` | CV por perfil: IoT/embebidos y web/geoespacial (también `cv-en-…`) |
+| `/api/senal` | Señal en vivo del sensor CICR1 para el monitor (JSON) |
 
 ## Estructura
 
@@ -107,6 +109,15 @@ Ecosistema (`shm/config.js`): al actualizarla allá, el CV la sigue solo. Solo s
 petición por segundo aunque haya muchas visitas. La variable `RECEPTOR_URL` fija otra dirección o,
 con `off`, apaga la señal en vivo (así corren las pruebas en navegador).
 
+### Último sismo registrado por la red
+
+Debajo de la señal, el monitor muestra el último sismo **real** registrado por la red (tabla `events`
+del Supabase del Ecosistema, solo filas con `ejemplo = false` y ficha publicada): magnitud, nombre,
+fecha y la estación con mayor PGA, en gal, con enlace a su ficha. La dirección de Supabase y su clave
+publicable (de solo lectura) se toman del `js/config.js` publicado del Ecosistema; solo se aceptan
+`*.supabase.co` y claves `sb_publishable_…`. Se consulta a lo más cada 10 minutos (`lib/sismo.ts`).
+`SISMO=off` lo apaga (así corren las pruebas).
+
 ## Funciones con JavaScript (`public/assets/cv.js`)
 
 Mejora progresiva: sin JavaScript la página queda completa y estos controles no aparecen.
@@ -144,7 +155,7 @@ GitHub Actions corre todo en cada push (`.github/workflows/pruebas.yml`).
 
 ## Ramas y versiones
 
-Versión actual: **4.1.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
+Versión actual: **4.2.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
 (versionado semántico). La versión se ve en el pie de la página y en `/health`.
 
 | Rama | Para qué |
@@ -194,7 +205,13 @@ npm run pdf
 de los datos con que se generó; si quedó atrasado, `npm test` (y GitHub Actions) falla y dice el
 comando.
 
-Los PDF **con diseño** (`cv-es-diseno.pdf`, `cv-en-design.pdf`) están hechos a mano y no se generan.
+Los PDF **con diseño** (`cv-es-diseno.pdf`, `cv-en-design.pdf`) también salen de `datos/`: el HTML está
+en `lib/pdf-diseno.ts` (encabezado azul con el logotipo, paleta, columna principal y lateral, 2 páginas
+carta) y `npm run pdf:diseno` lo convierte en PDF con Chrome. Guarda su huella en
+`public/assets/cv-diseno.json`: si quedan atrasados, `npm test` falla y dice el comando.
+
+`npm run pdf` también publica los dos **perfiles** (`cv-es-iot.pdf`, `cv-es-web.pdf` y sus versiones en
+inglés), que se descargan desde el menú «CV por perfil» del encabezado.
 
 ### Perfiles por tipo de vacante
 
@@ -204,7 +221,8 @@ perfil solo elige y ordena datos que ya están en `datos/` (experiencia, grupos 
 proyectos —también los archivados— y logros) y trae su propio encabezado y resumen.
 
 ```bash
-npm run pdf:perfiles        # versiones/perfil-iot/cv-es.pdf, cv-en.pdf, versiones/perfil-web/…
+npm run pdf                 # también publica los perfiles en public/assets/cv-<idioma>-<perfil>.pdf
+npm run pdf:perfiles        # versiones/perfil-iot/… (versión editable, solo en tu computadora)
 ```
 
 Las pruebas comprueban que cada perfil se arme con datos reales (claves y posiciones válidas, todas

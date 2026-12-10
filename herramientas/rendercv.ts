@@ -2,7 +2,8 @@
 //
 //   npm run pdf                    (= node herramientas/rendercv.ts --publicar)
 //       Regenera los PDF sencillos que descarga el sitio (public/assets/cv-es.pdf y
-//       cv-en.pdf) y su huella (public/assets/cv-pdf.json). Hay que correrlo cada vez que
+//       cv-en.pdf), los de cada perfil (cv-es-iot.pdf, cv-en-web.pdf…) y sus huellas
+//       (public/assets/cv-pdf.json). Hay que correrlo cada vez que
 //       cambian los datos: las pruebas fallan si el PDF quedó atrasado.
 //
 //   node herramientas/rendercv.ts es --version=acme-iot [--pdf]
@@ -21,7 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITIO_PUBLICO, type Lang } from '../lib/cv-core.ts';
 import { compartido, cvData, perfiles } from '../lib/datos-node.ts';
-import { cvRendercv, huella, perfilar } from '../lib/rendercv-core.ts';
+import { cvRendercv, cvRendercvPerfil, huella, huellaPerfil, perfilar } from '../lib/rendercv-core.ts';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -57,8 +58,20 @@ if (args.includes('--publicar')) {
     huellas[lang] = huella(d, sitio);
     console.log(`public/assets/cv-${lang}.pdf (${Math.round(statSync(destino).size / 1024)} KB)`);
   }
+  // Los perfiles por tipo de vacante también se publican: public/assets/cv-<idioma>-<perfil>.pdf
+  const huellasPerfiles: Record<string, string> = {};
+  for (const [clave, perfil] of Object.entries(perfiles)) {
+    for (const lang of ['es', 'en'] as Lang[]) {
+      const base = cvData(lang, { conArchivo: true });
+      const pdf = generar(cvRendercvPerfil(base, perfil, sitio), tmp, `cv-${lang}-${clave}`, true);
+      const destino = path.join(RAIZ, 'public', 'assets', `cv-${lang}-${clave}.pdf`);
+      copyFileSync(pdf, destino);
+      huellasPerfiles[`${lang}-${clave}`] = huellaPerfil(base, perfil, sitio);
+      console.log(`public/assets/cv-${lang}-${clave}.pdf (${Math.round(statSync(destino).size / 1024)} KB)`);
+    }
+  }
   writeFileSync(path.join(RAIZ, 'public', 'assets', 'cv-pdf.json'), JSON.stringify(
-    { generado_con: 'npm run pdf', cv_updated: compartido.updated, sitio, huellas }, null, 4) + '\n');
+    { generado_con: 'npm run pdf', cv_updated: compartido.updated, sitio, huellas, perfiles: huellasPerfiles }, null, 4) + '\n');
   rmSync(tmp, { recursive: true, force: true });
   console.log('Huella: public/assets/cv-pdf.json');
 } else if (args.includes('--perfiles')) {
