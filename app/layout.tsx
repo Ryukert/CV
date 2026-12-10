@@ -7,6 +7,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const h = await headers();
   const lang = h.get('x-cv-lang') === 'en' ? 'en' : 'es';
   const nonce = h.get('x-nonce') ?? undefined;
+  // Vercel Web Analytics (sin cookies): solo en producción y con ANALITICA=on, que se pone en Vercel
+  // después de activar Analytics en el proyecto (antes, su script no existe y daría un 404).
+  const analitica = process.env.VERCEL_ENV === 'production' && process.env.ANALITICA === 'on';
 
   return (
     // tema.js pone data-theme en <html> antes de hidratar: es intencional, no un error.
@@ -21,6 +24,8 @@ export default async function Layout({ children }: { children: ReactNode }) {
         {/* tema.js va antes del CSS y sin defer: aplica el tema guardado antes de pintar. */}
         <script src={asset('tema.js')} nonce={nonce} />
         <link rel="stylesheet" href={asset('style.css')} />
+        {/* Mismo dominio y con nonce: la CSP lo permite; lo inserta el HTML, así que Trusted Types no aplica. */}
+        {analitica && <script defer src="/_vercel/insights/script.js" nonce={nonce} />}
       </head>
       <body>
         {children}
