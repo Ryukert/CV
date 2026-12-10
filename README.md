@@ -109,6 +109,14 @@ Ecosistema (`shm/config.js`): al actualizarla allá, el CV la sigue solo. Solo s
 petición por segundo aunque haya muchas visitas. La variable `RECEPTOR_URL` fija otra dirección o,
 con `off`, apaga la señal en vivo (así corren las pruebas en navegador).
 
+### Datos estructurados y analítica
+
+- **JSON-LD** (`@graph` de schema.org): la persona (con `worksFor`, formación y competencias) y cada
+  artículo como `ScholarlyArticle` (autores en orden, la persona enlazada, año, revista, volumen y
+  número), para que buscadores y Google Scholar relacionen las publicaciones con el CV.
+- **Vercel Web Analytics**, sin cookies: `app/layout.tsx` carga `/_vercel/insights/script.js` solo en
+  producción y con `ANALITICA=on` (pasos en `DEPLOY.md`).
+
 ### Último sismo registrado por la red
 
 Debajo de la señal, el monitor muestra el último sismo **real** registrado por la red (tabla `events`
@@ -155,7 +163,7 @@ GitHub Actions corre todo en cada push (`.github/workflows/pruebas.yml`).
 
 ## Ramas y versiones
 
-Versión actual: **4.2.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
+Versión actual: **4.3.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
 (versionado semántico). La versión se ve en el pie de la página y en `/health`.
 
 | Rama | Para qué |
