@@ -370,13 +370,19 @@
         "enlace_copiado": "Link copied",
         "no_copiado": "Could not copy; please select it manually.",
         "monitor": {
-            "titulo": "SHM monitor · live",
+            "titulo": "SHM monitor · simulation",
             "nota": "Simulation: a 200 Hz accelerometer and its spectrum (FFT), computed in your browser.",
             "pausa": "Pause",
             "reanudar": "Resume",
             "evento": "event",
             "reposo": "ambient vibration",
-            "atajo": "Shortcut: / or Ctrl+K"
+            "atajo": "Shortcut: / or Ctrl+K",
+            "vivo_titulo": "SHM monitor · live · %s",
+            "vivo_nota": "Real signal from the P-Alert accelerometer at station %s (%s), UABC network: the same one shown in the Tijuana seismic risk ecosystem. Spectrum, dominant frequency and RMS computed in your browser.",
+            "sin_sensor": "Simulation: the UABC network sensor is not responding right now; showing a simulated 200 Hz accelerometer.",
+            "en_vivo": "live",
+            "sin_datos": "no new data",
+            "eje": "axis"
         }
     }
 }

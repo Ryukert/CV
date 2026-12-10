@@ -7,6 +7,7 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +25,24 @@ if (!existsSync(path.join(RAIZ, '.next', 'BUILD_ID'))) {
   console.error('Falta compilar: npm run build');
   process.exit(1);
 }
+// Receptor P-Alert falso (mismas rutas públicas que el de la Raspberry) para probar /api/senal sin
+// depender de que la Raspberry esté encendida: 1000 muestras a 100 Hz, en g, con una onda de 2.5 Hz.
+const RECEPTOR_PUERTO = PUERTO + 1;
+const receptorFalso = http.createServer((req, res) => {
+  const u = new URL(req.url ?? '/', 'http://x');
+  res.setHeader('Content-Type', 'application/json');
+  if (u.pathname === '/publico/estado') {
+    res.end(JSON.stringify({ sensores: [{ serie: '9999', estacion: 'PRUEBA1', nombre: 'Estación de prueba', red: 'UB', tasa: 100, activo: true, segundos_sin_datos: 0 }] }));
+  } else if (u.pathname === '/publico/senal' && u.searchParams.get('serie') === '9999') {
+    const t: number[] = [], x: number[] = [], y: number[] = [], z: number[] = [];
+    for (let i = 0; i < 1000; i++) { t.push(1000 + i / 100); x.push(0.001 * Math.sin(2 * Math.PI * 2.5 * i / 100)); y.push(0.0005); z.push(0); }
+    res.end(JSON.stringify({ serie: '9999', unidades: 'g', t, x, y, z }));
+  } else { res.statusCode = 404; res.end('{}'); }
+}).listen(RECEPTOR_PUERTO, '127.0.0.1');
+process.on('exit', () => receptorFalso.close());
+
 const srv = spawn(process.execPath, [path.join(RAIZ, 'node_modules', 'next', 'dist', 'bin', 'next'), 'start', '-p', String(PUERTO), '-H', '127.0.0.1'],
-  { cwd: RAIZ, stdio: 'ignore' });
+  { cwd: RAIZ, stdio: 'ignore', env: { ...process.env, RECEPTOR_URL: `http://127.0.0.1:${RECEPTOR_PUERTO}` } });
 process.on('exit', () => srv.kill());
 for (let i = 0; i < 100; i++) {
   const listo = await new Promise((r) => { const s = net.connect(PUERTO, '127.0.0.1', () => { s.end(); r(true); }).on('error', () => r(false)); });
@@ -195,6 +212,20 @@ for (const [clave, perfil] of Object.entries(perfiles)) {
 ok(!('phone' in (j.profile ?? {})) && j.profile?.email, '/api/cv.json no publica el teléfono (sí el correo)');
 r = await pedir('/api/cv.json?lang=xx');
 ok(JSON.parse(r.body).lang === 'es', 'un idioma desconocido cae en español');
+
+// ── Señal en vivo del sensor (/api/senal), contra el receptor falso ──
+r = await pedir('/api/senal');
+const sv = JSON.parse(r.body);
+ok(r.status === 200 && sv.estacion === 'PRUEBA1' && sv.tasa === 100 && sv.unidades === 'gal'
+  && sv.x.length === 512 && sv.y.length === 512 && sv.z.length === 512,
+  `/api/senal entrega las últimas 512 muestras de cada eje del sensor (${sv.estacion}, ${sv.tasa} Hz)`);
+const picoX = Math.max(...sv.x.map(Math.abs));
+ok(Math.abs(picoX - 0.980665) < 0.01 && Math.abs(sv.y[0] - 0.4903) < 0.001, `/api/senal convierte de g a gal (pico de X: ${picoX.toFixed(4)} gal)`);
+ok((r.h.get('cache-control') ?? '').includes('s-maxage=1'), '/api/senal se guarda 1 s en la CDN (la Raspberry recibe a lo más una petición por segundo)');
+ok(sv.disponible === true && JSON.stringify(Object.keys(sv).sort()) === JSON.stringify(['disponible', 'estacion', 'nombre', 'red', 'segundos_sin_datos', 'tasa', 'ultimo', 'unidades', 'x', 'y', 'z'].sort()),
+  '/api/senal solo entrega los campos del monitor (sin la dirección del receptor)');
+r = await pedir('/api/senal?url=https://evil.example');
+ok(JSON.parse(r.body).estacion === 'PRUEBA1', '/api/senal ignora parámetros: no se le puede pedir otra dirección');
 
 // ── Rutas auxiliares ──
 r = await pedir('/health');

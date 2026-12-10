@@ -96,6 +96,17 @@ npm run dev        # http://127.0.0.1:8080
 Diferencia con la versión en PHP: por el nonce, el HTML se genera en cada visita y la CDN no lo
 guarda (la API JSON sí, un día).
 
+## Señal en vivo (`/api/senal`)
+
+El navegador no habla con la Raspberry (la CSP solo permite el propio sitio): el servidor del CV
+pide al receptor P-Alert sus rutas públicas de solo lectura (`/publico/estado` y `/publico/senal`)
+y entrega las últimas 512 muestras de cada eje, en gal. La dirección del receptor —un túnel de
+Cloudflare que cambia cuando la Raspberry se reinicia— se toma de la configuración publicada del
+Ecosistema (`shm/config.js`): al actualizarla allá, el CV la sigue solo. Solo se aceptan túneles
+`https://*.trycloudflare.com`. Vercel guarda la respuesta 1 s: la Raspberry recibe a lo más una
+petición por segundo aunque haya muchas visitas. La variable `RECEPTOR_URL` fija otra dirección o,
+con `off`, apaga la señal en vivo (así corren las pruebas en navegador).
+
 ## Funciones con JavaScript (`public/assets/cv.js`)
 
 Mejora progresiva: sin JavaScript la página queda completa y estos controles no aparecen.
@@ -106,8 +117,11 @@ Mejora progresiva: sin JavaScript la página queda completa y estos controles no
   («Linux / Ubuntu Server» encuentra «servidores Ubuntu»).
 - **Tema claro/oscuro:** botón en la barra; la elección se guarda en el navegador.
   `public/assets/tema.js` la aplica antes de pintar para que no parpadee.
-- **Monitor SHM** (`public/assets/monitor.js`): señal simulada de un acelerómetro a 200 Hz, su FFT,
-  la frecuencia dominante y el RMS dibujados en `<canvas>`; se pausa solo cuando no se ve.
+- **Monitor SHM** (`public/assets/monitor.js`): la **señal real** del acelerómetro P-Alert de la
+  estación CICR1 (Playas de Rosarito, red UABC), la misma del Ecosistema de riesgo sísmico de
+  Tijuana: forma de onda del eje con más energía, FFT, frecuencia dominante y RMS en gal, cada
+  segundo. La entrega `/api/senal` (ver abajo). Si el sensor no responde, usa la simulación de un
+  acelerómetro a 200 Hz y lo dice. Se pausa solo cuando no se ve.
 - **Efectos:** brillo que sigue al cursor en las tarjetas, secciones que aparecen al llegar y el
   atajo `/` o `Ctrl+K` para buscar. Con «reducir movimiento» no hay animaciones.
 - **Copiar correo** y **Compartir** (menú del sistema en el celular; en la computadora copia el enlace).
@@ -130,7 +144,7 @@ GitHub Actions corre todo en cada push (`.github/workflows/pruebas.yml`).
 
 ## Ramas y versiones
 
-Versión actual: **4.0.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
+Versión actual: **4.1.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
 (versionado semántico). La versión se ve en el pie de la página y en `/health`.
 
 | Rama | Para qué |
