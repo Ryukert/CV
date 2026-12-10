@@ -24,7 +24,7 @@ function buscarNavegador() {
   return c.find((p) => p && existsSync(p));
 }
 
-const php = spawn(process.execPath, [path.join(RAIZ, "node_modules", "next", "dist", "bin", "next"), "start", "-p", String(PUERTO), "-H", "127.0.0.1"], { cwd: RAIZ, stdio: "ignore" });
+const php = spawn(process.execPath, [path.join(RAIZ, "node_modules", "next", "dist", "bin", "next"), "start", "-p", String(PUERTO), "-H", "127.0.0.1"], { cwd: RAIZ, stdio: "ignore", env: { ...process.env, RECEPTOR_URL: "off" } });   // sin sensor: el monitor usa la simulación
 const listo = async () => { for (let i = 0; i < 150; i++) { if (await new Promise((r) => { const s = net.connect(PUERTO, "127.0.0.1", () => { s.end(); r(true); }).on("error", () => r(false)); })) return; await new Promise((r) => setTimeout(r, 100)); } throw new Error("El servidor no arrancó"); };
 await listo();
 
@@ -168,6 +168,8 @@ try {
     rms: parseFloat(document.getElementById("monitor-rms").textContent),
   }));
   ok(!s.oculto && s.ancho > 0, "el monitor SHM aparece y dibuja en el canvas");
+  const sim = await p.evaluate(() => ({ modo: document.getElementById("monitor").dataset.modo, titulo: document.getElementById("monitor-titulo").textContent, nota: document.getElementById("monitor-nota").textContent }));
+  ok(sim.modo === "simulacion" && /simulaci/i.test(sim.titulo) && /no responde/.test(sim.nota), `sin sensor, el monitor dice que es una simulación («${sim.titulo}»)`);
   ok(s.f0 > 1.5 && s.f0 < 15 && s.rms > 0, `el monitor calcula la frecuencia dominante con la FFT (f₀ = ${s.f0} Hz, RMS = ${s.rms})`);
   const cuadro = () => p.$eval("#monitor-onda", (c) => c.toDataURL());
   await p.click("#monitor-pausa");

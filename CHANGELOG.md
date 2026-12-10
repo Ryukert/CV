@@ -13,6 +13,20 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+### Agregado
+
+- **Monitor SHM con la señal real** del acelerómetro P-Alert de la estación CICR1 (Colegio de
+  Ingenieros Civiles de Playas de Rosarito, red UABC), la misma que muestra el Ecosistema de riesgo
+  sísmico de Tijuana: forma de onda del eje con más energía, FFT, frecuencia dominante y RMS en gal,
+  renovados cada segundo. Si el sensor no responde, vuelve a la simulación y lo dice.
+- **`/api/senal`**: el servidor del CV pide la señal al receptor de la Raspberry y entrega las
+  últimas 512 muestras de cada eje en gal. Toma la dirección del túnel de la configuración publicada
+  del Ecosistema, solo acepta túneles de `trycloudflare.com` y Vercel guarda la respuesta 1 s (la
+  Raspberry recibe a lo más una petición por segundo). La CSP no cambia.
+- Pruebas: `/api/senal` contra un receptor falso (512 muestras por eje, conversión de g a gal,
+  caché de 1 s, sin la dirección del receptor, sin parámetros que cambien la dirección) y, en el
+  navegador, que sin sensor el monitor diga que es una simulación (111 + 38).
+
 ## [4.0.0] · 10 de diciembre de 2026
 
 Perfiles por tipo de vacante y proyectos con capturas. Es versión mayor porque seis proyectos

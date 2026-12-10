@@ -1,7 +1,12 @@
-// Monitor SHM simulado del encabezado: genera la señal de un acelerómetro a 200 Hz (tres modos
-// de vibración de una estructura + ruido + un «evento» de vez en cuando que decae), calcula su
-// espectro con una FFT de 512 puntos (ventana de Hann) y dibuja las dos cosas en <canvas>.
-// También muestra la frecuencia dominante y el RMS, como el sistema SHM real.
+// Monitor SHM del encabezado. Muestra la señal REAL del acelerómetro P-Alert de la red UABC (la
+// misma del Ecosistema de riesgo sísmico de Tijuana), que el servidor del CV entrega en /api/senal:
+// las últimas 512 muestras de cada eje, en gal, renovadas cada segundo. Toma el eje con más energía,
+// calcula su espectro con una FFT de 512 puntos (ventana de Hann) y dibuja las dos cosas en
+// <canvas>, con la frecuencia dominante y el RMS.
+//
+// Si el sensor no responde (Raspberry apagada, túnel cambiado), vuelve a la simulación de antes,
+// marcada como tal: un acelerómetro a 200 Hz con tres modos de vibración de una estructura, ruido
+// y un «evento» de vez en cuando que decae.
 //
 // Mejora progresiva: sin JavaScript el monitor no aparece (atributo hidden). Con «reducir
 // movimiento» se dibuja un cuadro fijo y queda en pausa. Se detiene cuando no se ve.
@@ -22,9 +27,14 @@
   var rmsEl = document.getElementById('monitor-rms');
   var estadoEl = document.getElementById('monitor-estado');
   var boton = document.getElementById('monitor-pausa');
+  var tituloEl = document.getElementById('monitor-titulo');
+  var notaEl = document.getElementById('monitor-nota');
+  var fsEl = document.getElementById('monitor-fs');
+  var fmt = function (s) { var a = arguments, i = 1; return String(s || '').replace(/%s/g, function () { return a[i++] || ''; }); };
 
   // ── Señal sintética ──
   var FS = 200, N = 512, DOS_PI = 2 * Math.PI;
+  var fs = FS;                        // frecuencia de muestreo en uso (100 Hz el sensor real)
   var modos = [
     { f: 2.44, a: 0.50, p: 0.0 },   // primer modo de la estructura
     { f: 7.81, a: 0.20, p: 1.3 },
@@ -111,7 +121,7 @@
   }
 
   var FMAX = 30;                                   // Hz que se muestran en el espectro
-  var KMAX = Math.round(FMAX * N / FS);            // último bin mostrado
+  function kmax() { return Math.min(N / 2 - 1, Math.round(FMAX * N / fs)); }   // último bin mostrado
 
   function dibujar() {
     var dpr = ajustar(ondaCv), w = ondaCv.width, h = ondaCv.height;
@@ -121,7 +131,10 @@
     cO.lineWidth = 1.5 * dpr;
     cO.lineJoin = 'round';
     cO.beginPath();
-    var escala = h / 2 / 1.25;
+    // La señal real (vibración ambiental de un edificio) es muy pequeña: se escala sola.
+    var amp = 1.25;
+    if (vivo) { amp = 1e-6; for (var j = 0; j < N; j++) amp = Math.max(amp, Math.abs(buf[j])); amp /= 0.85; }
+    var escala = h / 2 / amp;
     for (var i = 0; i < N; i++) {
       var x = i / (N - 1) * w, y = h / 2 - buf[i] * escala;
       if (i === 0) cO.moveTo(x, y); else cO.lineTo(x, y);
@@ -132,8 +145,9 @@
     dpr = ajustar(fftCv); w = fftCv.width; h = fftCv.height;
     cF.clearRect(0, 0, w, h);
     reticula(cF, w, h, 6, 3);
-    var maximo = 1e-9, kPico = 1;
-    for (i = 1; i <= KMAX; i++) if (mag[i] > maximo) { maximo = mag[i]; kPico = i; }
+    var KMAX = kmax(), k0 = Math.max(1, Math.ceil(0.5 * N / fs));   // sin la deriva de menos de 0.5 Hz
+    var maximo = 1e-9, kPico = k0;
+    for (i = k0; i <= KMAX; i++) if (mag[i] > maximo) { maximo = mag[i]; kPico = i; }
     var ancho = w / KMAX;
     cF.fillStyle = colores.barra;
     for (i = 1; i <= KMAX; i++) {
@@ -151,7 +165,7 @@
     // Frecuencia dominante con interpolación parabólica entre bins vecinos.
     var a = mag[kPico - 1] || 0, bb = mag[kPico], c = mag[kPico + 1] || 0;
     var den = a - 2 * bb + c, delta = den ? 0.5 * (a - c) / den : 0;
-    var f0 = (kPico + delta) * FS / N;
+    var f0 = (kPico + delta) * fs / N;
     var suma = 0;
     for (i = 0; i < N; i++) suma += buf[i] * buf[i];
     return { f0: f0, rms: Math.sqrt(suma / N) };
@@ -163,6 +177,13 @@
 
   function datos(r) {
     if (f0El) f0El.textContent = r.f0.toFixed(2) + ' Hz';
+    if (vivo) {
+      if (rmsEl) rmsEl.textContent = r.rms.toFixed(3) + ' gal';
+      fig.classList.remove('alerta');
+      var viejo = senal && senal.segundos_sin_datos > 5;
+      if (estadoEl) estadoEl.textContent = (viejo ? (T.sin_datos || 'sin datos nuevos') : (T.en_vivo || 'en vivo')) + ' · ' + (T.eje || 'eje') + ' ' + eje;
+      return;
+    }
     if (rmsEl) rmsEl.textContent = r.rms.toFixed(3) + ' g';
     var hayEvento = evento > 0.25;
     fig.classList.toggle('alerta', hayEvento);
@@ -171,7 +192,7 @@
 
   function paso(ahora) {
     pedido = 0;
-    if (pausado || !visible || document.hidden) { ultimo = 0; return; }
+    if (vivo || pausado || !visible || document.hidden) { ultimo = 0; return; }
     if (ultimo) {
       resto += Math.min(0.25, (ahora - ultimo) / 1000) * FS;   // tiempo real, sin saltos enormes
       var nuevas = Math.floor(resto);
@@ -187,7 +208,74 @@
     if (cuadro % 6 === 0) datos(r);
     pedir();
   }
-  function pedir() { if (!pedido) pedido = requestAnimationFrame(paso); }
+  function pedir() { if (vivo) { cicloVivo(); return; } if (!pedido) pedido = requestAnimationFrame(paso); }
+
+  // ── Señal real (/api/senal) ──
+  var vivo = false, senal = null, eje = '', fallos = 0, temporizador = 0, pidiendo = false;
+
+  function pedirSenal() {
+    // Se lee el cuerpo aunque sea un error: si no, la respuesta queda abierta en el navegador.
+    return fetch('/api/senal', { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || d.disponible !== true) throw new Error(r.ok ? 'sin señal' : 'HTTP ' + r.status);
+        return d;
+      });
+    });
+  }
+
+  // El eje con más energía, sin su media, en el búfer de la FFT.
+  function aplicar(d) {
+    var mejor = null, rmsMejor = -1;
+    ['x', 'y', 'z'].forEach(function (k) {
+      var v = d[k] || [], m = 0, s = 0, i;
+      for (i = 0; i < v.length; i++) m += v[i];
+      m = v.length ? m / v.length : 0;
+      for (i = 0; i < v.length; i++) s += (v[i] - m) * (v[i] - m);
+      if (v.length && s > rmsMejor) { rmsMejor = s; mejor = { k: k, v: v, m: m }; }
+    });
+    if (!mejor) throw new Error('sin datos');
+    buf.fill(0);
+    var desde = Math.max(0, mejor.v.length - N), lugar = N - (mejor.v.length - desde);
+    for (var i = desde; i < mejor.v.length; i++) buf[lugar + i - desde] = mejor.v[i] - mejor.m;
+    senal = d; eje = mejor.k.toUpperCase(); fs = d.tasa || 100;
+    if (!vivo) {
+      vivo = true;
+      fig.classList.add('vivo');
+      if (tituloEl) tituloEl.textContent = fmt(T.vivo_titulo || 'Monitor SHM · en vivo · %s', d.estacion);
+      if (notaEl) notaEl.textContent = fmt(T.vivo_nota || '%s · %s', d.estacion, d.nombre);
+    }
+    if (fsEl) fsEl.textContent = Math.round(fs) + ' Hz';
+  }
+
+  function cicloVivo() {
+    if (temporizador || pidiendo || !vivo) return;
+    if (pausado || !visible || document.hidden) return;        // se reanuda con el botón o al volver a verse
+    pidiendo = true;
+    pedirSenal().then(function (d) {
+      fallos = 0;
+      aplicar(d);
+      leerColores();
+      datos(dibujar());
+    }).catch(function () {
+      if (++fallos >= 3) simulacion(true);
+    }).then(function () {
+      pidiendo = false;
+      if (vivo) temporizador = setTimeout(function () { temporizador = 0; cicloVivo(); }, 1000);
+    });
+  }
+
+  // Vuelve a la simulación (o se queda en ella) y lo dice.
+  function simulacion(sinSensor) {
+    vivo = false; fs = FS; senal = null;
+    fig.classList.remove('vivo');
+    if (tituloEl) tituloEl.textContent = T.titulo || 'Monitor SHM · simulación';
+    if (notaEl) notaEl.textContent = sinSensor ? (T.sin_sensor || T.nota || '') : (T.nota || '');
+    if (fsEl) fsEl.textContent = FS + ' Hz';
+    for (var k = 0; k < N; k++) buf[k] = muestra();
+    leerColores();
+    datos(dibujar());
+    if (!pausado) pedir();
+  }
 
   function botonTexto() {
     if (!boton) return;
@@ -209,5 +297,17 @@
   datos(dibujar());
   botonTexto();
   if (!pausado) pedir();
+  // Si el sensor responde, pasa a la señal real (aunque esté en pausa, dibuja un cuadro real).
+  pedirSenal().then(function (d) {
+    if (pedido) { cancelAnimationFrame(pedido); pedido = 0; }
+    aplicar(d);
+    leerColores();
+    datos(dibujar());
+    fig.setAttribute('data-modo', 'vivo');
+    if (!pausado) cicloVivo();
+  }).catch(function () {
+    fig.setAttribute('data-modo', 'simulacion');
+    if (notaEl && T.sin_sensor) notaEl.textContent = T.sin_sensor;
+  });
   fig.setAttribute('data-listo', '');
 })();
