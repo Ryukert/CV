@@ -19,3 +19,5 @@ next-env.d.ts
 # Variables de entorno (SITE_URL u otras): nunca al repositorio
 .env*
 !.env.ejemplo
+# Tabla que deja la revisión de enlaces en GitHub Actions
+enlaces-rotos.md

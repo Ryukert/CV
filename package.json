@@ -14,7 +14,8 @@
     "pdf": "node herramientas/rendercv.ts --publicar",
     "pdf:perfiles": "node herramientas/rendercv.ts --perfiles --pdf",
     "capturas": "node herramientas/capturas.mjs",
-    "pdf:diseno": "node herramientas/pdf-diseno.ts"
+    "pdf:diseno": "node herramientas/pdf-diseno.ts",
+    "enlaces": "node herramientas/enlaces.ts"
   },
   "engines": {
     "node": ">=22.18"

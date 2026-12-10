@@ -152,6 +152,7 @@ Los textos de la interfaz están en `datos/es.json` y `datos/en.json` (`ui`).
 ```bash
 npm run build && npm test                               # humo: rutas, encabezados, contenido, PDF
 cd tests/navegador && npm ci && node navegador.mjs      # en Chrome o Edge sin ventana
+npm run enlaces                                         # que los enlaces externos del CV abran
 ```
 
 Las de humo levantan la versión compilada y revisan cada ruta: códigos de respuesta, CSP con nonce

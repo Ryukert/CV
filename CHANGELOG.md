@@ -13,6 +13,16 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+### Agregado
+
+- **Revisión semanal de enlaces** (`herramientas/enlaces.ts`, `.github/workflows/enlaces.yml`):
+  cada lunes, y cuando cambian los datos, comprueba que los 15 enlaces externos del CV (demos,
+  repositorios, publicaciones, ORCID, GitHub) abran. Si uno se rompe, o si un demo pide iniciar
+  sesión en Vercel, abre el issue «Enlaces rotos en el CV», y lo cierra cuando todo vuelve a abrir.
+  Reintenta una vez antes de avisar, y el bloqueo anti-bots de LinkedIn no cuenta como enlace roto.
+  También se corre a mano con `npm run enlaces`.
+- 11 pruebas nuevas de la revisión, con un servidor falso, sin salir a internet (141 en total).
+
 ## [4.3.0] · 10 de diciembre de 2026
 
 Publicaciones en los datos estructurados y analítica de visitas sin cookies.
