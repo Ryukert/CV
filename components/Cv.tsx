@@ -115,10 +115,10 @@ export default async function Cv({ lang }: { lang: Lang }) {
               <dl className="monitor-datos">
                 <div><dt>f₀</dt><dd id="monitor-f0">—</dd></div>
                 <div><dt>RMS</dt><dd id="monitor-rms">—</dd></div>
-                <div><dt>fs</dt><dd>200 Hz</dd></div>
+                <div><dt>fs</dt><dd id="monitor-fs">200 Hz</dd></div>
                 <div><dt>{en ? 'state' : 'estado'}</dt><dd id="monitor-estado">{mon.reposo}</dd></div>
               </dl>
-              <p className="monitor-nota">{mon.nota}</p>
+              <p className="monitor-nota" id="monitor-nota">{mon.nota}</p>
             </figure>
             <aside className="enfoque" aria-labelledby="enfoque-titulo">
               <p className="enfoque-titulo" id="enfoque-titulo">{d.sections.focus}</p>

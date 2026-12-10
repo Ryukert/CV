@@ -370,13 +370,19 @@
         "enlace_copiado": "Enlace copiado",
         "no_copiado": "No se pudo copiar; selecciónalo a mano.",
         "monitor": {
-            "titulo": "Monitor SHM · en vivo",
+            "titulo": "Monitor SHM · simulación",
             "nota": "Simulación: un acelerómetro a 200 Hz y su espectro (FFT), calculados en tu navegador.",
             "pausa": "Pausar",
             "reanudar": "Reanudar",
             "evento": "evento",
             "reposo": "vibración ambiental",
-            "atajo": "Atajo: / o Ctrl+K"
+            "atajo": "Atajo: / o Ctrl+K",
+            "vivo_titulo": "Monitor SHM · en vivo · %s",
+            "vivo_nota": "Señal real del acelerómetro P-Alert de la estación %s (%s), red UABC: la misma del Ecosistema de riesgo sísmico de Tijuana. Espectro, frecuencia dominante y RMS calculados en tu navegador.",
+            "sin_sensor": "Simulación: el sensor de la red UABC no responde en este momento; se muestra un acelerómetro simulado a 200 Hz.",
+            "en_vivo": "en vivo",
+            "sin_datos": "sin datos nuevos",
+            "eje": "eje"
         }
     }
 }
