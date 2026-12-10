@@ -12,8 +12,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { SITIO_PUBLICO, siteUrl } from '../lib/cv-core.ts';
-import { compartido, cvData } from '../lib/datos-node.ts';
-import { cvRendercv, huella, rcvMd } from '../lib/rendercv-core.ts';
+import { compartido, cvData, perfiles } from '../lib/datos-node.ts';
+import { cvRendercv, huella, perfilar, rcvMd } from '../lib/rendercv-core.ts';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const paquete: { version: string } = JSON.parse(readFileSync(path.join(RAIZ, 'package.json'), 'utf8'));
@@ -82,7 +82,19 @@ for (const [ruta, lang] of [['/', 'es'], ['/en', 'en']] as const) {
   ok(enLinea.every((s) => s.getAttribute('nonce') === cspNonce(csp)), `${ruta}: los ${enLinea.length} scripts en línea llevan el nonce de la CSP`);
   ok(q('[style], [onclick], [onload], style').length === 0, `${ruta} sin estilos ni manejadores en línea (los bloquearía la CSP)`);
   ok(q('link[href*="fonts.googleapis"], link[href*="gstatic"]').length === 0, `${ruta} no carga nada de Google Fonts`);
-  ok(q('img, picture').length === 0 && !r.body.includes('/assets/foto'), `${ruta} no muestra foto`);
+  // Sin foto personal: las únicas imágenes son las capturas de proyectos, con alt y medidas.
+  const imgs = q('img, picture');
+  ok(!r.body.includes('/assets/foto') && imgs.every((i) => i.matches('img.captura')
+    && /^\/assets\/proyectos\/[\w-]+\.webp\?v=[0-9a-f]{8}$/.test(i.getAttribute('src') ?? '')
+    && (i.getAttribute('alt') ?? '').length > 5 && i.getAttribute('width') === '720' && i.getAttribute('height') === '450'
+    && i.getAttribute('loading') === 'lazy'), `${ruta}: sin foto; solo capturas de proyectos con alt, medidas y carga diferida (${imgs.length})`);
+  const conCaptura = d.projects.filter((p) => p.captura);
+  ok(conCaptura.length >= 3 && q('#projects .card img.captura').length === conCaptura.length,
+    `${ruta}: cada proyecto con sitio publicado muestra su captura (${conCaptura.length})`);
+  const archivados = compartido.projects.filter((p) => p.archivo).map((p) => d.project_text[p.key][0]);
+  const titulosWeb = q('#projects .card h3').map((h) => h.textContent);
+  ok(archivados.length > 0 && archivados.every((a) => !titulosWeb.includes(a)) && titulosWeb.length <= 10,
+    `${ruta}: ${titulosWeb.length} proyectos en la web; los ${archivados.length} archivados no aparecen`);
 
   // Todo recurso propio que pide la página existe en public/assets/.
   const faltan: string[] = [];
@@ -123,7 +135,8 @@ for (const [ruta, lang] of [['/', 'es'], ['/en', 'en']] as const) {
     const [titulo] = d.project_text[p.key];
     if (!titulos.includes(titulo)) ok(false, `${ruta} muestra el proyecto «${titulo}»`);
   }
-  ok(d.projects.length === Object.keys(d.project_text).length, `${ruta}: todos los proyectos tienen texto (${d.projects.length})`);
+  ok(compartido.projects.every((p) => d.project_text[p.key]) && compartido.projects.length === Object.keys(d.project_text).length,
+    `${ruta}: todos los proyectos (también los archivados) tienen texto (${compartido.projects.length})`);
   for (const id of Object.keys(d.nav)) {
     if (q(`section#${id}`).length !== 1) ok(false, `${ruta}: existe la sección #${id} del menú`);
   }
@@ -161,6 +174,24 @@ ok(r.h.get('access-control-allow-origin') === '*', '/api/cv.json se puede leer d
 ok((r.h.get('cache-control') ?? '').includes('s-maxage=86400'), '/api/cv.json se guarda un día en la CDN');
 ok(j.profile?.name === compartido.profile.name, '/api/cv.json trae el perfil');
 ok(!('ui' in j) && !('photo' in (j.profile ?? {})), '/api/cv.json sin textos de interfaz ni foto');
+ok(!j.projects.some((p: { archivo?: boolean }) => p.archivo) && j.projects.length === compartido.projects.filter((p) => !p.archivo).length,
+  '/api/cv.json trae los mismos proyectos que la web (sin los archivados)');
+
+// ── Perfiles por tipo de vacante (datos/perfiles.json) ──
+for (const [clave, perfil] of Object.entries(perfiles)) {
+  for (const l of ['es', 'en'] as const) {
+    let error = '';
+    try {
+      const pd = perfilar(cvData(l, { conArchivo: true }), perfil);
+      if (pd.experience.length !== cvData(l).experience.length) error = 'no incluye todas las experiencias';
+      else if (Object.keys(pd.skills).length !== Object.keys(cvData(l).skills).length) error = 'no incluye todos los grupos de competencias';
+      else if (pd.summary.length < 200) error = 'resumen demasiado corto';
+      else if (!pd.projects.length || pd.achievements.some((a) => !a)) error = 'proyectos o logros vacíos';
+      else cvRendercv(pd, false, '', { conLogros: true });
+    } catch (e) { error = (e as Error).message; }
+    ok(error === '', `perfil «${clave}» (${l}) se arma con datos reales del CV` + (error ? `: ${error}` : ''));
+  }
+}
 ok(!('phone' in (j.profile ?? {})) && j.profile?.email, '/api/cv.json no publica el teléfono (sí el correo)');
 r = await pedir('/api/cv.json?lang=xx');
 ok(JSON.parse(r.body).lang === 'es', 'un idioma desconocido cae en español');

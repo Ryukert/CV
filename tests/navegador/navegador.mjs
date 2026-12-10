@@ -65,7 +65,7 @@ try {
     url: location.search,
     atenuado: getComputedStyle(document.querySelector("#projects .card:not(.coincide)")).opacity,
   }));
-  ok(s.filtrando && s.coinciden >= 4 && s.proyectos >= 3, `«supabase» marca ${s.coinciden} lugares (${s.proyectos} proyectos)`);
+  ok(s.filtrando && s.coinciden >= 4 && s.proyectos >= 2, `«supabase» marca ${s.coinciden} lugares (${s.proyectos} proyectos)`);
   ok(/«supabase»: \d+ coincidencias — .*proyectos \d+/.test(s.estado), "el estado dice cuántas y en qué secciones: " + s.estado);
   ok(Number(s.atenuado) < 0.5, "lo que no coincide se atenúa");
   ok(s.url === "?q=supabase", "la búsqueda queda en la dirección (?q=supabase) para compartirla");
@@ -215,7 +215,7 @@ try {
     chips: document.querySelectorAll("#skills .chips li").length,
   }));
   ok(s.visibles.length === 0, "sin JavaScript no aparecen controles que no funcionarían" + (s.visibles.length ? ": " + s.visibles.join(", ") : ""));
-  ok(s.proyectos >= 10 && s.chips >= 40, "sin JavaScript el CV está completo");
+  ok(s.proyectos >= 8 && s.chips >= 40, "sin JavaScript el CV está completo");
   await p.close();
 
   // ── Celular ──

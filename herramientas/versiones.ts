@@ -8,7 +8,9 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 
 const dir = new URL('../public/assets/', import.meta.url);
 const salida: Record<string, { v: string; kb: number }> = {};
-for (const nombre of readdirSync(dir).sort()) {
+// También las subcarpetas (p. ej. proyectos/ecosistema.webp), salvo las fuentes, que se piden sin ?v.
+for (const nombre of (readdirSync(dir, { recursive: true }) as string[]).map((n) => n.replace(/\\/g, '/')).sort()) {
+  if (nombre.startsWith('fonts/')) continue;
   const ruta = new URL(nombre, dir);
   if (!statSync(ruta).isFile()) continue;
   const datos = readFileSync(ruta);

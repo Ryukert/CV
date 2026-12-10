@@ -44,6 +44,7 @@ Bilingüe (español e inglés), servido desde una única fuente de datos, con en
 ├── herramientas/
 │   ├── rendercv.ts        # genera los PDF y los YAML por vacante
 │   ├── og.mjs             # genera public/assets/og.jpg (imagen al compartir el enlace)
+│   ├── capturas.mjs       # capturas de los proyectos con sitio publicado (assets/proyectos/)
 │   └── versiones.ts       # huella ?v= de cada archivo (corre antes de dev y build)
 ├── tests/humo.ts          # pruebas de humo contra la versión compilada
 ├── tests/navegador/       # pruebas en navegador de las funciones con JavaScript
@@ -129,7 +130,7 @@ GitHub Actions corre todo en cada push (`.github/workflows/pruebas.yml`).
 
 ## Ramas y versiones
 
-Versión actual: **3.2.1**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
+Versión actual: **4.0.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
 (versionado semántico). La versión se ve en el pie de la página y en `/health`.
 
 | Rama | Para qué |
@@ -181,7 +182,26 @@ comando.
 
 Los PDF **con diseño** (`cv-es-diseno.pdf`, `cv-en-design.pdf`) están hechos a mano y no se generan.
 
-Para mandar una versión adaptada a una vacante: `versiones/README.md`.
+### Perfiles por tipo de vacante
+
+`datos/perfiles.json` define dos CV listos para postularse: **IoT, sistemas embebidos y
+procesamiento de señales** (`iot`) y **Desarrollo web y software geoespacial** (`web`). Cada
+perfil solo elige y ordena datos que ya están en `datos/` (experiencia, grupos de competencias,
+proyectos —también los archivados— y logros) y trae su propio encabezado y resumen.
+
+```bash
+npm run pdf:perfiles        # versiones/perfil-iot/cv-es.pdf, cv-en.pdf, versiones/perfil-web/…
+```
+
+Las pruebas comprueban que cada perfil se arme con datos reales (claves y posiciones válidas, todas
+las experiencias y competencias). Para una vacante concreta: `versiones/README.md`.
+
+### Proyectos: en la web y en el archivo
+
+En la web se ven los proyectos más fuertes. Los que tienen `"archivo": true` en
+`datos/compartido.json` no aparecen en la página, la API ni el PDF sencillo, pero los perfiles pueden
+usarlos. Los que tienen `"captura": true` muestran una imagen del sitio publicado
+(`"demo"` si `url` apunta al repositorio); se rehacen con `npm run capturas`.
 
 ## Despliegue en Vercel
 

@@ -19,3 +19,5 @@ empresa o la vacante. Lleva aquí el registro de lo que mandaste:
 | Versión | Vacante | Fecha | Estado |
 |---|---|---|---|
 | base | Sin adaptar | 2026-11-13 | Lista |
+| perfil-iot | IoT, sistemas embebidos y procesamiento de señales (`npm run pdf:perfiles`) | 2026-12-10 | Lista |
+| perfil-web | Desarrollo web y software geoespacial (`npm run pdf:perfiles`) | 2026-12-10 | Lista |

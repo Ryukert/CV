@@ -1,0 +1,33 @@
+{
+    "_nota": "Perfiles del CV para postularse a un tipo de vacante. Cada uno solo elige y ordena datos que ya están en datos/*.json (experiencia por su clave «tech», grupos de competencias por su posición, proyectos por su clave, logros por su posición) y trae su propio encabezado y resumen. Se generan con: node herramientas/rendercv.ts --perfiles --pdf",
+    "iot": {
+        "nombre": "IoT, sistemas embebidos y procesamiento de señales",
+        "experiencia": ["shm", "uabc", "iepc"],
+        "competencias": [4, 2, 0, 5, 6, 3, 1],
+        "proyectos": ["shm", "gps", "api", "supabase", "shmsim", "ecosistema", "prisma"],
+        "logros": [0, 1, 2, 3, 4],
+        "es": {
+            "summary": "Ingeniero en Computación especializado en sistemas IoT y embebidos y en procesamiento digital de señales. Diseñé desde cero un sistema de monitoreo de salud estructural de bajo costo: nodos sobre Arduino Nano RP2040 y Raspberry Pi 4 con cuatro sensores MEMS, adquisición sincronizada a 200 Hz, análisis espectral en Python (FFT, Welch, coherencia), receptor multi-sede sobre Ubuntu Server y dashboards web. Lo validé en cinco entornos de campo contra los equipos comerciales GEA y P-Alert, y el trabajo derivó en tres artículos arbitrados y una ponencia internacional. Maestría en Ingeniería para la Innovación y Desarrollo Tecnológico (UAGro), promedio 9.42."
+        },
+        "en": {
+            "summary": "Computer Engineer specialized in IoT and embedded systems and digital signal processing. I designed a low-cost structural health monitoring system from scratch: nodes on Arduino Nano RP2040 and Raspberry Pi 4 with four MEMS sensors, synchronized 200 Hz acquisition, spectral analysis in Python (FFT, Welch, coherence), a multi-site receiver on Ubuntu Server and web dashboards. I validated it in five field environments against commercial GEA and P-Alert equipment, and the work led to three peer-reviewed papers and an international conference talk. MSc in Engineering for Innovation and Technological Development (UAGro), 9.42/10 GPA."
+        }
+    },
+    "web": {
+        "nombre": "Desarrollo web y software geoespacial",
+        "experiencia": ["iepc", "uabc", "shm"],
+        "competencias": [0, 1, 5, 6, 2, 4, 3],
+        "proyectos": ["ecosistema", "ivbc", "mortero", "cv", "game", "gps", "attendance", "prisma"],
+        "logros": [4, 0, 2],
+        "es": {
+            "role": "Desarrollador web y de software geoespacial",
+            "subrole": "JavaScript · TypeScript · React · Next.js · Supabase · Mapas",
+            "summary": "Desarrollador web con aplicaciones geoespaciales en producción. Soy desarrollador web en el IEPC Guerrero y colaboro con la FCITEC de la UABC en plataformas de riesgo sísmico e infraestructura verde para Baja California: mapas con Leaflet y GeoJSON, rutas por calles reales hacia 370 establecimientos de salud, datos en Supabase, funcionamiento sin internet como app instalable, 152 pruebas automáticas y despliegue continuo con GitHub Actions y Vercel. Trabajo con JavaScript y TypeScript, React, Next.js y Preact, y vengo de la ingeniería de sistemas IoT y el procesamiento de señales, con tres artículos arbitrados. Ingeniero en Computación y Maestría en Ingeniería para la Innovación y Desarrollo Tecnológico (UAGro)."
+        },
+        "en": {
+            "role": "Web and Geospatial Software Developer",
+            "subrole": "JavaScript · TypeScript · React · Next.js · Supabase · Maps",
+            "summary": "Web developer with geospatial applications in production. I work as a web developer at IEPC Guerrero and collaborate with FCITEC-UABC on seismic-risk and green-infrastructure platforms for Baja California: maps with Leaflet and GeoJSON, real-street routing to 370 health facilities, data in Supabase, offline support as an installable app, 152 automated tests and continuous deployment with GitHub Actions and Vercel. I work with JavaScript and TypeScript, React, Next.js and Preact, and I come from IoT systems engineering and signal processing, with three peer-reviewed papers. BSc in Computer Engineering and MSc in Engineering for Innovation and Technological Development (UAGro)."
+        }
+    }
+}
