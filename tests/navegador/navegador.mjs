@@ -53,6 +53,7 @@ try {
   // ── Buscador ──
   let p = await pagina();
   await p.goto(BASE + "/", { waitUntil: "networkidle0" });
+  ok(!(await p.$('script[src*="_vercel/insights"]')), "sin ANALITICA=on no se carga la analítica (ni da 404)");
   ok(p.errores.length === 0, "carga sin errores ni bloqueos de la CSP" + (p.errores.length ? ": " + p.errores.join(" | ") : ""));
   ok(await p.$eval("#buscador", (e) => !e.hidden), "con JavaScript aparece el buscador");
   await p.type("#q", "supabase");

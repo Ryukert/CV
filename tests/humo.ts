@@ -44,7 +44,7 @@ const receptorFalso = http.createServer((req, res) => {
 process.on('exit', () => receptorFalso.close());
 
 const srv = spawn(process.execPath, [path.join(RAIZ, 'node_modules', 'next', 'dist', 'bin', 'next'), 'start', '-p', String(PUERTO), '-H', '127.0.0.1'],
-  { cwd: RAIZ, stdio: 'ignore', env: { ...process.env, RECEPTOR_URL: `http://127.0.0.1:${RECEPTOR_PUERTO}`, SISMO: 'off' } });
+  { cwd: RAIZ, stdio: 'ignore', env: { ...process.env, RECEPTOR_URL: `http://127.0.0.1:${RECEPTOR_PUERTO}`, SISMO: 'off', VERCEL_ENV: 'production', ANALITICA: 'on' } });
 process.on('exit', () => srv.kill());
 for (let i = 0; i < 100; i++) {
   const listo = await new Promise((r) => { const s = net.connect(PUERTO, '127.0.0.1', () => { s.end(); r(true); }).on('error', () => r(false)); });
@@ -148,7 +148,16 @@ for (const [ruta, lang] of [['/', 'es'], ['/en', 'en']] as const) {
 
   let ld: Record<string, unknown> | null = null;
   try { ld = JSON.parse(q('script[type="application/ld+json"]')[0]?.textContent ?? ''); } catch { /* inválido */ }
-  ok(!!ld && ld['@type'] === 'Person' && !String(ld.url).includes('github.com'), `${ruta}: JSON-LD Person válido con la URL del CV`);
+  const va = q('script[src="/_vercel/insights/script.js"]');
+  ok(va.length === 1 && va[0].hasAttribute('defer') && va[0].getAttribute('nonce') === cspNonce(csp),
+    `${ruta}: con ANALITICA=on en producción carga Vercel Web Analytics (mismo dominio, con nonce y defer)`);
+  const grafo = (ld?.['@graph'] ?? []) as Record<string, unknown>[];
+  const yo = grafo.find((n) => n['@type'] === 'Person');
+  ok(!!yo && !String(yo.url).includes('github.com') && String(yo['@id']).endsWith('#persona'), `${ruta}: JSON-LD con la persona y la URL del CV`);
+  const arts = grafo.filter((n) => n['@type'] === 'ScholarlyArticle');
+  ok(arts.length === compartido.publications.length && arts.every((x) => (x.author as Record<string, unknown>[]).some((au) => au['@id'] === yo?.['@id'])
+    && /^\d{4}$/.test(String(x.datePublished)) && (x.isPartOf as Record<string, unknown>)?.['@type'] === 'PublicationIssue'),
+    `${ruta}: JSON-LD con los ${arts.length} artículos, enlazados como autor, con año, volumen y número`);
 
   ok(q('a[rel="me noopener"]').length === 3, `${ruta}: GitHub, LinkedIn y ORCID con rel="me"`);
   const otro = lang === 'es' ? 'en' : 'es';

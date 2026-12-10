@@ -37,6 +37,17 @@ Para que solo tú puedas verlas y no se filtren versiones sin publicar:
 3. Guardar y abrir la dirección de una vista previa en una ventana privada: debe pedir iniciar
    sesión en Vercel.
 
+## Analítica de visitas (Vercel Web Analytics)
+
+Sin cookies ni datos personales: cuenta visitas, páginas, países y de dónde llegan. Para activarla:
+
+1. Vercel → el proyecto del CV → pestaña **Analytics** → **Enable** (Web Analytics).
+2. **Settings → Environment Variables** → agregar `ANALITICA` = `on`, solo para **Production**.
+3. **Deployments** → el último → **Redeploy**.
+
+El sitio solo carga el script de Vercel en producción y con `ANALITICA=on`: antes de activarla,
+ese script no existe y cada visita vería un error 404 en la consola.
+
 ## Monitor de disponibilidad
 
 `.github/workflows/monitor.yml` revisa el sitio cada 30 minutos desde GitHub Actions. Si falla,

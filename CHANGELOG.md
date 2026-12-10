@@ -13,6 +13,16 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+### Agregado
+
+- **Publicaciones en los datos estructurados**: el JSON-LD pasa a un `@graph` con la persona y los tres
+  artículos como `ScholarlyArticle` (autores en orden con la persona enlazada, año, Revista Vínculos,
+  volumen y número), para buscadores y Google Scholar. La persona lleva `worksFor` (IEPC Guerrero).
+- **Analítica de visitas sin cookies** (Vercel Web Analytics): solo en producción y con
+  `ANALITICA=on`; cómo activarla en `DEPLOY.md`. La CSP y Trusted Types no cambian.
+- Pruebas: los artículos en el JSON-LD, el script de analítica con nonce cuando está activa y que
+  sin activar no se carga (130 + 39).
+
 ## [4.2.0] · 10 de diciembre de 2026
 
 CV con diseño generado desde los datos, perfiles en el sitio, último sismo real y accesibilidad 100.

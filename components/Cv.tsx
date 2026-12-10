@@ -28,25 +28,54 @@ export default async function Cv({ lang }: { lang: Lang }) {
   const sismo = await ultimoSismo();
   const fechaSismo = sismo ? new Date(sismo.fecha + 'T12:00:00Z').toLocaleDateString(en ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 
+  // Datos estructurados (schema.org): la persona y sus artículos enlazados, para que buscadores y
+  // Google Scholar relacionen las publicaciones con el CV.
+  const persona = aqui + '#persona';
+  const autores = (lista: string) => lista.split(/(?<=\.),\s+(?=[A-ZÁÉÍÓÚÑ])/u).map((a) =>
+    a.startsWith('Adame Rodríguez') ? { '@id': persona } : { '@type': 'Person', name: a });
+  const actual = d.experience.filter((e) => /Actualidad|Present/.test(e.period) && e.tech === 'iepc');
   const ld = {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: d.profile.name,
-    jobTitle: d.role,
-    description: d.meta_desc,
-    email: 'mailto:' + d.profile.email,
-    url: aqui,
-    sameAs: [d.profile.github, d.profile.linkedin, d.profile.orcid],
-    affiliation: { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Guerrero' },
-    alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Guerrero' },
-    knowsAbout: [...new Set(Object.values(d.skills).flat())],
-    hasCredential: d.education.map((ed) => ({
-      '@type': 'EducationalOccupationalCredential',
-      name: ed.title,
-      credentialCategory: 'degree',
-      recognizedBy: { '@type': 'CollegeOrUniversity', name: ed.org },
-    })),
-    knowsLanguage: ['es', 'en'],
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': persona,
+        name: d.profile.name,
+        jobTitle: d.role,
+        description: d.meta_desc,
+        email: 'mailto:' + d.profile.email,
+        url: aqui,
+        sameAs: [d.profile.github, d.profile.linkedin, d.profile.orcid],
+        worksFor: actual.map((e) => ({ '@type': 'GovernmentOrganization', name: e.org.split(' · ')[0] })),
+        affiliation: { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Guerrero' },
+        alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Guerrero' },
+        knowsAbout: [...new Set(Object.values(d.skills).flat())],
+        hasCredential: d.education.map((ed) => ({
+          '@type': 'EducationalOccupationalCredential',
+          name: ed.title,
+          credentialCategory: 'degree',
+          recognizedBy: { '@type': 'CollegeOrUniversity', name: ed.org },
+        })),
+        knowsLanguage: ['es', 'en'],
+      },
+      ...d.publications.map((p) => {
+        const m = /^(.*?),\s*(\d+)\((\d+)\)/.exec(p.venue);
+        return {
+          '@type': 'ScholarlyArticle',
+          '@id': p.url,
+          headline: p.title.es,
+          name: p.title[lang],
+          inLanguage: 'es',
+          url: p.url,
+          datePublished: String(p.year),
+          author: autores(p.authors),
+          isPartOf: m
+            ? { '@type': 'PublicationIssue', issueNumber: m[3], datePublished: String(p.year),
+                isPartOf: { '@type': ['PublicationVolume', 'Periodical'], name: m[1], volumeNumber: m[2] } }
+            : { '@type': 'Periodical', name: p.venue },
+        };
+      }),
+    ],
   };
 
   return (
