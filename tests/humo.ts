@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { SITIO_PUBLICO, siteUrl } from '../lib/cv-core.ts';
 import { compartido, cvData, perfiles } from '../lib/datos-node.ts';
+import { clasificar, enlacesDelCv, revisar } from '../herramientas/enlaces.ts';
 import { cvRendercv, huella, huellaPerfil, perfilar, rcvMd } from '../lib/rendercv-core.ts';
 import { huellaDiseno } from '../lib/pdf-diseno.ts';
 import { elegirSismo, leerConfigSupabase } from '../lib/sismo.ts';
@@ -351,6 +352,31 @@ let vercel: Record<string, unknown> | null = null;
 try { vercel = JSON.parse(readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8')); } catch { /* inválido */ }
 ok(!!vercel && vercel.framework === 'nextjs' && !('routes' in vercel) && !('functions' in vercel), 'vercel.json válido, con Next.js y sin el runtime de PHP');
 ok(!existsSync(path.join(RAIZ, 'api', 'index.php')) && !existsSync(path.join(RAIZ, 'src', 'data.php')), 'ya no queda código PHP del sitio');
+
+// ── Revisión semanal de enlaces (herramientas/enlaces.ts), sin salir a internet ──
+const enlaces = enlacesDelCv();
+ok(enlaces.length >= 10 && enlaces.every((u) => u.startsWith('https://')), `la revisión de enlaces encuentra los ${enlaces.length} enlaces externos del CV, todos https`);
+ok(!enlaces.some((u) => u.includes(new URL(SITIO_PUBLICO).host)), 'la revisión de enlaces no incluye el propio sitio (lo vigila el monitor)');
+const archivados = JSON.stringify(compartido).match(/https?:\/\/[^"\s)\\]+/g)!.filter((u) => !JSON.stringify([cvData('es'), cvData('en')]).includes(u));
+ok(archivados.every((u) => !enlaces.includes(u)), 'la revisión de enlaces omite los proyectos archivados');
+ok(clasificar('https://x.vercel.app', 200, 'https://x.vercel.app/').estado === 'ok', 'enlaces: 200 cuenta como vivo');
+ok(clasificar('https://x.vercel.app', 404, 'https://x.vercel.app/').estado === 'roto', 'enlaces: 404 cuenta como roto');
+ok(clasificar('https://x.vercel.app', 401, 'https://x.vercel.app/').estado === 'roto', 'enlaces: un demo protegido (401) cuenta como roto');
+ok(clasificar('https://x.vercel.app', 200, 'https://vercel.com/login?next=x').estado === 'roto', 'enlaces: un demo que manda a iniciar sesión en Vercel cuenta como roto');
+ok(clasificar('https://www.linkedin.com/in/x', 999, 'https://www.linkedin.com/in/x').estado === 'no verificable', 'enlaces: el bloqueo anti-bots de LinkedIn (999) no cuenta como roto');
+{
+  const intentos: Record<string, number> = {};
+  const falso = async (u: string) => {
+    intentos[u] = (intentos[u] ?? 0) + 1;
+    if (u.includes('caido')) throw Object.assign(new Error('fetch failed'), { cause: { code: 'ENOTFOUND' } });
+    if (u.includes('tropiezo') && intentos[u] === 1) return { status: 503, url: u };
+    return { status: 200, url: u };
+  };
+  const r = await revisar(['https://caido.example', 'https://tropiezo.example', 'https://bien.example'], falso, 0);
+  ok(r[0].estado === 'roto' && r[0].detalle === 'ENOTFOUND' && intentos['https://caido.example'] === 2, 'enlaces: un dominio que no existe sale roto tras 2 intentos');
+  ok(r[1].estado === 'ok' && intentos['https://tropiezo.example'] === 2, 'enlaces: un tropiezo pasajero (503 y luego 200) no da falsa alarma');
+  ok(r[2].estado === 'ok' && intentos['https://bien.example'] === 1, 'enlaces: un enlace vivo se pide una sola vez');
+}
 
 console.log(`\nCV: ${total - fallas} de ${total} pruebas bien`);
 process.exit(fallas ? 1 : 0);

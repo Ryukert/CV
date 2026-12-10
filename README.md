@@ -152,6 +152,7 @@ Los textos de la interfaz están en `datos/es.json` y `datos/en.json` (`ui`).
 ```bash
 npm run build && npm test                               # humo: rutas, encabezados, contenido, PDF
 cd tests/navegador && npm ci && node navegador.mjs      # en Chrome o Edge sin ventana
+npm run enlaces                                         # que los enlaces externos del CV abran
 ```
 
 Las de humo levantan la versión compilada y revisan cada ruta: códigos de respuesta, CSP con nonce
@@ -163,7 +164,7 @@ GitHub Actions corre todo en cada push (`.github/workflows/pruebas.yml`).
 
 ## Ramas y versiones
 
-Versión actual: **4.3.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
+Versión actual: **4.4.0**. Los cambios de cada versión están en [`CHANGELOG.md`](CHANGELOG.md)
 (versionado semántico). La versión se ve en el pie de la página y en `/health`.
 
 | Rama | Para qué |
