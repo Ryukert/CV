@@ -13,6 +13,12 @@ versiones 1.0.0 a 2.3.0 se etiquetaron después, sobre los commits de `main` que
 
 ## [Sin publicar]
 
+## [4.0.0] · 10 de diciembre de 2026
+
+Perfiles por tipo de vacante y proyectos con capturas. Es versión mayor porque seis proyectos
+salen de la página, de `/api/cv.json` y del PDF sencillo: lo que dependiera de ellos deja de
+encontrarlos.
+
 ### Agregado
 
 - **Perfiles por tipo de vacante** (`datos/perfiles.json`, `npm run pdf:perfiles`): dos CV en PDF,
