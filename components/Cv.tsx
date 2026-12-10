@@ -3,6 +3,7 @@
 import { asset, assetSize, cvData, url, VERSION } from '@/lib/cv.ts';
 import { mesAnio, type Lang } from '@/lib/cv-core.ts';
 import { Icono, IconoTecnologia } from '@/components/Iconos.tsx';
+import { ultimoSismo } from '@/lib/sismo.ts';
 
 /** JSON dentro de <script>: sin «<», «>» ni «&» que pudieran cerrar la etiqueta. */
 function jsonSeguro(v: unknown): string {
@@ -23,6 +24,9 @@ export default async function Cv({ lang }: { lang: Lang }) {
   const titulo = `${d.profile.name} — ${d.role}`;
   const og = await url(asset('og.jpg'));
   const mon = d.ui.monitor as Record<string, string>;
+  const descargas = d.ui.descargas as Record<string, string>;
+  const sismo = await ultimoSismo();
+  const fechaSismo = sismo ? new Date(sismo.fecha + 'T12:00:00Z').toLocaleDateString(en ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 
   const ld = {
     '@context': 'https://schema.org',
@@ -91,16 +95,29 @@ export default async function Cv({ lang }: { lang: Lang }) {
               <a href={d.profile.linkedin} rel="me noopener"><Icono nombre="linkedin" />LinkedIn</a>
               <a href={d.profile.orcid} rel="me noopener"><Icono nombre="orcid" />ORCID</a>
             </p>
-            <p className="actions">
+            <div className="actions">
               <a className="btn" href={asset(d.pdf.plain.split('/').pop()!)} download>
                 {d.cta_pdf} <span className="btn-meta">{assetSize(d.pdf.plain)}</span>
               </a>
               <a className="btn ghost" href={asset(d.pdf.design.split('/').pop()!)} download>
                 {d.cta_design} <span className="btn-meta">PDF · {assetSize(d.pdf.design)}</span>
               </a>
+              {/* CV por tipo de vacante (datos/perfiles.json, npm run pdf). <details> funciona sin JavaScript. */}
+              <details className="perfiles">
+                <summary className="btn ghost">{String(descargas.perfiles)}</summary>
+                <ul>
+                  {(['iot', 'web'] as const).map((k) => (
+                    <li key={k}>
+                      <a href={asset(`cv-${lang}-${k}.pdf`)} download>
+                        {String(descargas[k])} <span className="btn-meta">PDF · {assetSize(`cv-${lang}-${k}.pdf`)}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
               <a className="btn ghost" href={d.switch_url} lang={otro} hrefLang={otro}>{d.switch}</a>
               <button type="button" className="btn ghost" id="compartir" hidden>{String(d.ui.compartir)}</button>
-            </p>
+            </div>
           </div>
           <div className="hero-lateral">
             {/* Monitor de señal: oculto sin JavaScript; public/assets/monitor.js lo enciende. */}
@@ -119,6 +136,14 @@ export default async function Cv({ lang }: { lang: Lang }) {
                 <div><dt>{en ? 'state' : 'estado'}</dt><dd id="monitor-estado">{mon.reposo}</dd></div>
               </dl>
               <p className="monitor-nota" id="monitor-nota">{mon.nota}</p>
+              {sismo && (
+                <p className="monitor-sismo">
+                  <span className="monitor-sismo-titulo">{mon.sismo}</span>{' '}
+                  {sismo.mag !== null && <strong>M {sismo.mag.toFixed(1)}</strong>} · {sismo.nombre} · <time dateTime={sismo.fecha}>{fechaSismo}</time>
+                  {' · '}{mon.sismo_pga.replace('%s', sismo.estacion).replace('%s', sismo.pgaGal.toFixed(2))}{' '}
+                  <a href={sismo.ficha} rel="noopener">{mon.sismo_ficha} →</a>
+                </p>
+              )}
             </figure>
             <aside className="enfoque" aria-labelledby="enfoque-titulo">
               <p className="enfoque-titulo" id="enfoque-titulo">{d.sections.focus}</p>
@@ -235,7 +260,7 @@ export default async function Cv({ lang }: { lang: Lang }) {
           <div className="skills-grid">
             {Object.entries(d.skills).map(([grupo, items]) => (
               <div className="skillrow" key={grupo}>
-                <h4>{grupo}</h4>
+                <h3 className="grupo-titulo">{grupo}</h3>
                 <ul className="chips iconos">
                   {items.map((i) => <li key={i}><IconoTecnologia etiqueta={i} />{i}</li>)}
                 </ul>

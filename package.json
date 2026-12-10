@@ -13,7 +13,8 @@
     "test": "node tests/humo.ts",
     "pdf": "node herramientas/rendercv.ts --publicar",
     "pdf:perfiles": "node herramientas/rendercv.ts --perfiles --pdf",
-    "capturas": "node herramientas/capturas.mjs"
+    "capturas": "node herramientas/capturas.mjs",
+    "pdf:diseno": "node herramientas/pdf-diseno.ts"
   },
   "engines": {
     "node": ">=22.18"

@@ -42,7 +42,7 @@
     "cta_design": "Designed version",
     "switch": "Español",
     "switch_url": "/",
-    "summary": "Computer Engineer specialized in IoT and embedded systems and digital signal processing. I designed a low-cost structural health monitoring system from scratch —from the MEMS sensor and firmware to the Linux backend and dashboards—, validated it in the field against commercial seismic instrumentation (GEA and P-Alert), and the work led to three peer-reviewed papers and an international conference talk. I currently work as a web developer at IEPC Guerrero and collaborate with UABC on geospatial seismic-risk web platforms with automated tests and continuous deployment. MSc in Engineering for Innovation and Technological Development (UAGro), 9.42/10 GPA, degree conferral expected November 2026.",
+    "summary": "Computer Engineer specialized in IoT and embedded systems and digital signal processing. I designed a low-cost structural health monitoring system from scratch —from the MEMS sensor and firmware to the Linux backend and dashboards—, validated it in the field against commercial seismic instrumentation (GEA and P-Alert), and the work led to three peer-reviewed papers and an international conference talk. I currently work as a web developer at IEPC Guerrero and collaborate with UABC on geospatial seismic-risk web platforms with automated tests and continuous deployment. MSc in Engineering for Innovation and Technological Development (UAGro), degree awarded in 2026 with a 9.42/10 GPA.",
     "sections": {
         "about": "About me",
         "langs": "Languages",
@@ -232,10 +232,10 @@
             "period": "Aug 2024 – 2026",
             "org": "Universidad Autónoma de Guerrero",
             "title": "MSc in Engineering for Innovation and Technological Development",
-            "note": "Terminal specialization: Information and Communication Technologies (2023 curriculum). Degree conferral in progress, expected November 2026. Thesis: \"Development and implementation of a low-cost IoT system for structural health monitoring in civil works\".",
+            "note": "Terminal specialization: Information and Communication Technologies (2023 curriculum). Degree awarded in 2026. Thesis: \"Development and implementation of a low-cost IoT system for structural health monitoring in civil works\".",
             "stats": [
                 "GPA 9.42 / 10",
-                "All coursework completed",
+                "Degree awarded 2026",
                 "No failed courses"
             ]
         },
@@ -344,7 +344,7 @@
     "contact_intro": "Open to remote opportunities in IoT, embedded systems, signal processing, backend development and web applications.",
     "footer": "Built with Next.js and React on Vercel. Source code available on GitHub.",
     "updated_label": "Last updated",
-    "updated": "November 2026",
+    "updated": "December 2026",
     "ui": {
         "buscar": "Search this CV",
         "buscar_ph": "Python, Supabase, sensors, FFT…",
@@ -382,7 +382,15 @@
             "sin_sensor": "Simulation: the UABC network sensor is not responding right now; showing a simulated 200 Hz accelerometer.",
             "en_vivo": "live",
             "sin_datos": "no new data",
-            "eje": "axis"
+            "eje": "axis",
+            "sismo": "Latest earthquake recorded by the network:",
+            "sismo_pga": "%s recorded %s gal",
+            "sismo_ficha": "View record"
+        },
+        "descargas": {
+            "perfiles": "CV by profile ▾",
+            "iot": "IoT, embedded & signals",
+            "web": "Web & geospatial development"
         }
     }
 }

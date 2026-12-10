@@ -1,0 +1,9 @@
+{
+    "generado_con": "npm run pdf:diseno",
+    "cv_updated": "2026-12-10",
+    "sitio": "https://cv-coral-pi.vercel.app",
+    "huellas": {
+        "es": "bf6d602d331138492dfe330acc6caa645d53f4b93041503a3c2f790f605917d1",
+        "en": "2ac370df98c47930d3a25a4c8f614c3481973e84bc47d0731092b3f7694798dc"
+    }
+}
